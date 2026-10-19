@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Muhlenberg College Data Visualization Contest — Final Submission</title>
+  <style>
+    :root {
+      --bg-page: #F4F6F8;
+      --bg-canvas: #FFFFFF;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #475569;
+      --border-color: #CBD5E1;
+      --grid-line: #E2E8F0;
+
+      /* High-Contrast Okabe-Ito & Editorial Palette (All >= 4.8:1 vs White) */
+      --c-pfizer: #CF222E;
+      /* Crimson Red (5.63:1) */
+      --c-moderna: #9A6700;
+      /* Deep Ochre / Amber-Gold (4.87:1) */
+      --c-merck: #0969DA;
+      /* Cobalt Blue (5.14:1) */
+      --c-sanofi: #1A7F37;
+      /* Emerald Green (5.13:1) */
+      --c-gsk: #57606A;
+      /* Charcoal Slate (6.39:1) */
+
+      --regime-1-bg: rgba(226, 232, 240, 0.40);
+      --regime-2-bg: rgba(254, 243, 199, 0.42);
+      --regime-3-bg: rgba(254, 226, 226, 0.30);
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    }
+
+    body.grayscale-mode {
+      filter: grayscale(100%) contrast(108%);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Interactive Utility Bar (Excluded in Print & Static Screenshot) */
+    .interactive-toolbar {
+      width: 100%;
+      max-width: 1760px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 6px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 6px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .btn-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-chip:hover {
+      border-color: #64748B;
+      background: #F1F5F9;
+    }
+
+    .btn-chip.active {
+      background: var(--text-primary);
+      color: #FFFFFF;
+      border-color: var(--text-primary);
+    }
+
+    .swatch-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Main One-Page A3 Landscape Competition Canvas */
+    .dashboard-canvas {
+      width: 100%;
+      max-width: 1760px;
+      background: var(--bg-canvas);
+      border: 1.5px solid #94A3B8;
+      border-radius: 6px;
+      padding: 12px 16px 10px 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Top Editorial Header */
+    .header-banner {
+      border-bottom: 2px solid var(--text-primary);
+      padding-bottom: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .header-main-lockup {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      grid-template-rows: auto auto;
+      column-gap: 24px;
+      row-gap: 2px;
+      align-items: center;
+    }
+
+    .kicker {
+      grid-column: 1;
+      grid-row: 1;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--c-merck);
+      line-height: 1.2;
+    }
+
+    .main-headline {
+      grid-column: 1;
+      grid-row: 2;
+      font-size: 1.38rem;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    .team-logo-slot {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .team-brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 2px 0 2px 14px;
+      border-left: 1px solid #E2E8F0;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .brand-constellation-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-constellation-icon {
+      width: 38px;
+      height: 38px;
+      display: block;
+      overflow: visible;
+    }
+
+    .brand-identity-stack {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .brand-name {
+      font-family: var(--font-sans);
+      font-size: 1.06rem;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      color: var(--text-primary);
+      line-height: 1.05;
+      text-transform: uppercase;
+    }
+
+    .brand-attribution {
+      font-family: var(--font-sans);
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      line-height: 1.25;
+      text-transform: uppercase;
+      margin-top: 2.5px;
+    }
+
+    .subtitle-deck {
+      font-size: 0.82rem;
+      line-height: 1.34;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    .scope-bar {
+      background: #F8FAFC;
+      border-left: 3px solid var(--c-merck);
+      padding: 3px 9px;
+      font-size: 0.71rem;
+      color: var(--text-secondary);
+      line-height: 1.26;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 6px;
+    }
+
+    .encoding-key {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .key-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Three-Regime Policy Context Strip */
+    .regime-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .regime-card {
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 4px 9px;
+      font-size: 0.72rem;
+      line-height: 1.28;
+    }
+
+    .regime-card.r1 {
+      background: var(--regime-1-bg);
+      border-left: 3.5px solid #64748B;
+    }
+
+    .regime-card.r2 {
+      background: var(--regime-2-bg);
+      border-left: 3.5px solid #D97706;
+    }
+
+    .regime-card.r3 {
+      background: var(--regime-3-bg);
+      border-left: 3.5px solid #DC2626;
+    }
+
+    .regime-title {
+      font-weight: 800;
+      color: var(--text-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      font-size: 0.69rem;
+      margin-bottom: 1px;
+    }
+
+    /* 2x3 Small-Multiples Chart Grid — Expanded Vertical Height for A3 Page Utilization */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(2, auto);
+      gap: 9px;
+    }
+
+    .chart-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+      padding: 7px 9px 5px 9px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .panel-header {
+      margin-bottom: 2px;
+    }
+
+    .panel-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.18;
+      letter-spacing: -0.01em;
+    }
+
+    .panel-subtitle {
+      font-size: 0.69rem;
+      color: var(--text-muted);
+      line-height: 1.22;
+      margin-top: 1px;
+    }
+
+    .svg-container {
+      width: 100%;
+      position: relative;
+    }
+
+    svg.chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    /* Compact Editorial Footer */
+    .dashboard-footer {
+      border-top: 1.5px solid var(--border-color);
+      padding-top: 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 0.68rem;
+      line-height: 1.28;
+      color: var(--text-secondary);
+    }
+
+    .footer-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* Interactive Floating Tooltip */
+    #chart-tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.96);
+      color: #F8FAFC;
+      padding: 8px 11px;
+      border-radius: 5px;
+      font-size: 0.73rem;
+      line-height: 1.38;
+      z-index: 9999;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+      display: none;
+      max-width: 290px;
+      border: 1px solid #475569;
+    }
+
+    /* Dimming state when isolating a company */
+    .series-dimmed {
+      opacity: 0.14 !important;
+      transition: opacity 0.15s ease;
+    }
+
+    .series-highlighted {
+      opacity: 1 !important;
+    }
+
+    /* Print & One-Page A3 Landscape Optimization */
+    @page {
+      size: A3 landscape;
+      margin: 5mm 6mm;
+    }
+
+    @media print {
+
+      html,
+      body {
+        background: #FFFFFF !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .interactive-toolbar,
+      #chart-tooltip {
+        display: none !important;
+      }
+
+      .dashboard-canvas {
+        border: 1.5px solid #64748B !important;
+        box-shadow: none !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 7px 13px 6px 13px !important;
+        gap: 5px !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      .charts-grid {
+        gap: 7px !important;
+      }
+
+      .chart-panel {
+        padding: 5px 8px 4px 8px !important;
+      }
+
+      svg.chart-svg {
+        max-height: 298px !important;
+      }
+
+      .team-brand-lockup {
+        border-left: 1px solid #CBD5E1 !important;
+        padding: 1px 0 1px 11px !important;
+        gap: 10px !important;
+      }
+
+      .brand-constellation-icon {
+        width: 34px !important;
+        height: 34px !important;
+      }
+
+      .brand-name {
+        font-size: 0.98rem !important;
+        color: #0F172A !important;
+      }
+
+      .brand-attribution {
+        font-size: 0.55rem !important;
+        color: #475569 !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Interactive Controls (Hidden in Print & Static Export) -->
+  <nav class="interactive-toolbar" aria-label="Interactive Dashboard Controls">
+    <div class="toolbar-group">
+      <span class="toolbar-label">Isolate Manufacturer Series:</span>
+      <button class="btn-chip active" data-company="ALL" onclick="toggleCompanyFilter('ALL')">All 5
+        Manufacturers</button>
+      <button class="btn-chip" data-company="Pfizer" onclick="toggleCompanyFilter('Pfizer')"><span class="swatch-dot"
+          style="background:var(--c-pfizer)"></span>Pfizer</button>
+      <button class="btn-chip" data-company="Moderna" onclick="toggleCompanyFilter('Moderna')"><span class="swatch-dot"
+          style="background:var(--c-moderna)"></span>Moderna</button>
+      <button class="btn-chip" data-company="Merck" onclick="toggleCompanyFilter('Merck')"><span class="swatch-dot"
+          style="background:var(--c-merck)"></span>Merck</button>
+      <button class="btn-chip" data-company="Sanofi" onclick="toggleCompanyFilter('Sanofi')"><span class="swatch-dot"
+          style="background:var(--c-sanofi)"></span>Sanofi</button>
+      <button class="btn-chip" data-company="GSK" onclick="toggleCompanyFilter('GSK')"><span class="swatch-dot"
+          style="background:var(--c-gsk)"></span>GSK</button>
+    </div>
+    <div class="toolbar-group">
+      <button class="btn-chip" id="btn-grayscale" onclick="toggleGrayscale()">Grayscale View</button>
+      <button class="btn-chip" onclick="window.print()">Export 1-Page Landscape PDF</button>
+    </div>
+  </nav>
+
+  <!-- Main Single-Page Competition Artifact -->
+  <main class="dashboard-canvas" id="dashboard-root">
+
+    <header class="header-banner">
+      <div class="header-main-lockup">
+        <div class="kicker">Muhlenberg College Data Visualization Contest • Vaccine Manufacturer Financial Trajectories
+          &amp; U.S. Policy Context (2015–2025)</div>
+        <h1 class="main-headline">After the Pandemic Windfall: Pfizer’s Revenue Reversal, Moderna’s Losses, and
+          Non-COVID-Exposed Peers</h1>
+        <div class="team-logo-slot">
+          <div class="team-brand-lockup team-wordmark-logo" aria-label="Team Pleiades — Author: Robert Thomas Kohn">
+            <div class="brand-constellation-wrap">
+              <svg class="brand-constellation-icon" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg"
+                role="img" aria-label="Team Pleiades Data Constellation">
+                <polyline points="12,48 24,32 38,39 44,15 60,22 56,44 35,57" fill="none" stroke="#24364D"
+                  stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round" />
+                <circle cx="12" cy="48" r="4.9" fill="#1477C9" stroke="white" stroke-width="1" />
+                <circle cx="24" cy="32" r="4.9" fill="#24364D" stroke="white" stroke-width="1" />
+                <circle cx="38" cy="39" r="4.9" fill="#24364D" stroke="white" stroke-width="1" />
+                <circle cx="44" cy="15" r="5.8" fill="#1477C9" stroke="white" stroke-width="1" />
+                <circle cx="60" cy="22" r="4.9" fill="#24364D" stroke="white" stroke-width="1" />
+                <circle cx="56" cy="44" r="4.9" fill="#24364D" stroke="white" stroke-width="1" />
+                <circle cx="35" cy="57" r="4.9" fill="#1477C9" stroke="white" stroke-width="1" />
+              </svg>
+            </div>
+            <div class="brand-identity-stack">
+              <div class="brand-name">PLEIADES</div>
+              <div class="brand-attribution">ROBERT THOMAS KOHN</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="subtitle-deck">
+        Against the backdrop of federal pandemic procurement (2020–2022) and the 2023 commercial transition,
+        COVID-exposed Pfizer and pure-play Moderna experienced sharp post-2022 financial reversals, whereas diversified
+        peers without dominant COVID-19 franchises (Merck, Sanofi, GSK) avoided comparable contractions.
+      </p>
+      <div class="scope-bar">
+        <span><strong>Scope:</strong> Consolidated GAAP/IFRS filings (incl. non-vaccine franchises) for Merck, Pfizer
+          (Comirnaty, Paxlovid &amp; Seagen), Sanofi &amp; GSK; pure-play mRNA for Moderna (Dec ’18 IPO; ’15 income stmt
+          unreported in ’18 10-K). Policy regimes mark context, not causal proof.</span>
+        <span class="encoding-key" aria-label="Manufacturer Visual Encoding Key">
+          <span style="color:#475569;text-transform:uppercase;letter-spacing:0.04em;">Series Key:</span>
+          <span class="key-item" style="color:var(--c-pfizer)"><svg width="22" height="10" viewBox="0 0 22 10">
+              <line x1="1" y1="5" x2="21" y2="5" stroke="#CF222E" stroke-width="2.2" />
+              <circle cx="11" cy="5" r="3" fill="#CF222E" stroke="#FFF" stroke-width="0.9" />
+            </svg>Pfizer</span>
+          <span class="key-item" style="color:var(--c-moderna)"><svg width="22" height="10" viewBox="0 0 22 10">
+              <line x1="1" y1="5" x2="21" y2="5" stroke="#9A6700" stroke-width="2.2" stroke-dasharray="4,2" />
+              <rect x="8.2" y="2.2" width="5.6" height="5.6" fill="#9A6700" stroke="#FFF" stroke-width="0.9" />
+            </svg>Moderna</span>
+          <span class="key-item" style="color:var(--c-merck)"><svg width="22" height="10" viewBox="0 0 22 10">
+              <line x1="1" y1="5" x2="21" y2="5" stroke="#0969DA" stroke-width="2.2" />
+              <polygon points="11,1.2 14.8,5 11,8.8 7.2,5" fill="#0969DA" stroke="#FFF" stroke-width="0.9" />
+            </svg>Merck</span>
+          <span class="key-item" style="color:var(--c-sanofi)"><svg width="22" height="10" viewBox="0 0 22 10">
+              <line x1="1" y1="5" x2="21" y2="5" stroke="#1A7F37" stroke-width="2.2" stroke-dasharray="5,2,1.5,2" />
+              <polygon points="11,1.2 14.8,8.2 7.2,8.2" fill="#1A7F37" stroke="#FFF" stroke-width="0.9" />
+            </svg>Sanofi</span>
+          <span class="key-item" style="color:var(--c-gsk)"><svg width="22" height="10" viewBox="0 0 22 10">
+              <line x1="1" y1="5" x2="21" y2="5" stroke="#57606A" stroke-width="2.2" stroke-dasharray="2,2" />
+              <polygon points="7.2,1.8 14.8,1.8 11,8.8" fill="#57606A" stroke="#FFF" stroke-width="0.9" />
+            </svg>GSK</span>
+        </span>
+      </div>
+    </header>
+
+    <section class="regime-strip" aria-label="Historical Policy Regimes">
+      <div class="regime-card r1">
+        <div class="regime-title">Regime I: Pre-Pandemic Baseline (2015–2019)</div>
+        <div>Commercial &amp; routine federal immunization period • Established peers generated $36.6B–$52.8B/yr;
+          pre-commercial Moderna funded by grants &amp; collaborations.</div>
+      </div>
+      <div class="regime-card r2">
+        <div class="regime-title">Regime II: Pandemic-Era Purchasing Period (2020–2022)</div>
+        <div>Operation Warp Speed (May 2020) &amp; federal advance purchase contracts • Coincided with surging global
+          COVID-19 vaccine &amp; antiviral demand and record peaks.</div>
+      </div>
+      <div class="regime-card r3">
+        <div class="regime-title">Regime III: Commercial-Market Transition (2023–2025)</div>
+        <div>U.S. PHE expired May 11, 2023; commercial rollout followed in Fall 2023 (22.5% U.S. adult 2023–24 uptake) •
+          Coincided with sharp mRNA demand contraction.</div>
+      </div>
+    </section>
+
+    <section class="charts-grid" aria-label="Six Financial Trajectory Panels">
+
+      <!-- PANEL 1 -->
+      <article class="chart-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">1. Annual Revenue: Pfizer &amp; Moderna Shed $55.9B After 2022; Peers Held Steady or
+            Grew</h2>
+          <div class="panel-subtitle">Consolidated annual revenue ($B USD, true zero baseline, 2015–2025; Moderna
+            reported from 2016)</div>
+        </div>
+        <div class="svg-container" id="panel-1"></div>
+      </article>
+
+      <!-- PANEL 2 -->
+      <article class="chart-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">2. Share-Price Reversal: Moderna Fell 88% From Its 2021 Year-End Close High</h2>
+          <div class="panel-subtitle">Year-end share price indexed to 2019 = 100 (two-tier unclipped zero-baseline
+            scales; ex-dividends)</div>
+        </div>
+        <div class="svg-container" id="panel-2"></div>
+      </article>
+
+      <!-- PANEL 3 -->
+      <article class="chart-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">3. Gross Margin: Inventory Write-Offs Cut Moderna’s 2023 Margin to 31.5%</h2>
+          <div class="panel-subtitle">Gross profit as % of revenue (true zero baseline; commercial sales vs.
+            pre-commercial grant scope)</div>
+        </div>
+        <div class="svg-container" id="panel-3"></div>
+      </article>
+
+      <!-- PANEL 4 -->
+      <article class="chart-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">4. R&amp;D Spending Share: Shrinking Sales Pushed Moderna’s R&amp;D to 161% of Revenue
+          </h2>
+          <div class="panel-subtitle">Annual R&amp;D expense as % of revenue (true zero baseline; commercial era
+            2020–2025 for Moderna)</div>
+        </div>
+        <div class="svg-container" id="panel-4"></div>
+      </article>
+
+      <!-- PANEL 5 -->
+      <article class="chart-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">5. Three-Year Net Income: Moderna Lost $11.1B &amp; Pfizer Fell 71% From Pandemic
+            Profit</h2>
+          <div class="panel-subtitle">Cumulative 3-year reported net income ($B USD, true zero baseline): 2017–19,
+            2020–22 &amp; 2023–25</div>
+        </div>
+        <div class="svg-container" id="panel-5"></div>
+      </article>
+
+      <!-- PANEL 6 -->
+      <article class="chart-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">6. Workforce Scaling: Moderna Grew 7x From 2019 to 2024 Before Cutting 19%</h2>
+          <div class="panel-subtitle">Employee headcount indexed to 2019 = 100 (true zero baseline; 2025 headcount in
+            parentheses)</div>
+        </div>
+        <div class="svg-container" id="panel-6"></div>
+      </article>
+
+    </section>
+
+    <footer class="dashboard-footer">
+      <div class="footer-meta-row">
+        <span>TEAM: PLEIADES • MEMBER: ROBERT THOMAS KOHN</span>
+        <span>MUHLENBERG COLLEGE DATA VISUALIZATION CONTEST</span>
+      </div>
+      <div>
+        <strong>SOURCES &amp; NOTES:</strong> <strong>Corporate Financials (2015–2025):</strong> Muhlenberg College
+        Contest Dataset &amp; SEC Form 10-K (Merck, Pfizer, Moderna) / Form 20-F (Sanofi, GSK) Annual Reports
+        (consolidated GAAP/IFRS; Pfizer 2019 reflects post-Upjohn continuing-operations restatement [$16.03B NI vs.
+        $16.27B pre-restatement]; Moderna 2015 income statement unreported in 2018 10-K). <strong>Policy &amp;
+          Immunization Context:</strong> U.S. HHS/ASPR Operation Warp Speed (May 15, 2020), Federal PHE Expiration (May
+        11, 2023), Commercial Transition (Fall 2023), &amp; CDC National Immunization Survey–Adult COVID Module
+        (NIS-ACM: 22.5% U.S. adult ≥18 receipt of updated 2023–24 COVID-19 vaccine, March 15, 2024 report; 22.4% through
+        May 18, 2024).
+      </div>
+    </footer>
+
+  </main>
+
+  <div id="chart-tooltip" role="tooltip"></div>
+
+  <script>
+    // 1. AUTHORITATIVE 55-RECORD DATASET (100% Verified Against Contest Excel Workbook)
+    const RAW_DATA = [
+      { "Company": "GSK", "Year": 2015, "Annual Revenue": 36578.0, "Cost of Goods Sold": 13456.0, "Employee Count": 101200.0, "Gross Profit": 23122.0, "Net Income": 12877.0, "R&D Expenses": 5420.0, "Stock Price": 40.35, "Rev_B": 36.578, "GP_B": 23.122, "COGS_B": 13.456, "NI_B": 12.877, "RD_B": 5.42, "Gross_Margin": 63.21, "Net_Margin": 35.2, "RD_Intensity": 14.82, "Rev_Per_Emp_k": 361.44, "Annual Revenue_Idx": 84.87, "Stock Price_Idx": 85.87, "Employee Count_Idx": 101.81, "Rev_Per_Emp_k_Idx": 83.36 },
+      { "Company": "GSK", "Year": 2016, "Annual Revenue": 37798.0, "Cost of Goods Sold": 12988.0, "Employee Count": 99300.0, "Gross Profit": 24810.0, "Net Income": 1236.0, "R&D Expenses": 4891.0, "Stock Price": 38.51, "Rev_B": 37.798, "GP_B": 24.81, "COGS_B": 12.988, "NI_B": 1.236, "RD_B": 4.891, "Gross_Margin": 65.64, "Net_Margin": 3.27, "RD_Intensity": 12.94, "Rev_Per_Emp_k": 380.64, "Annual Revenue_Idx": 87.7, "Stock Price_Idx": 81.95, "Employee Count_Idx": 99.9, "Rev_Per_Emp_k_Idx": 87.79 },
+      { "Company": "GSK", "Year": 2017, "Annual Revenue": 38904.0, "Cost of Goods Sold": 12990.0, "Employee Count": 98400.0, "Gross Profit": 25914.0, "Net Income": 1974.0, "R&D Expenses": 5745.0, "Stock Price": 35.47, "Rev_B": 38.904, "GP_B": 25.914, "COGS_B": 12.99, "NI_B": 1.974, "RD_B": 5.745, "Gross_Margin": 66.61, "Net_Margin": 5.07, "RD_Intensity": 14.77, "Rev_Per_Emp_k": 395.37, "Annual Revenue_Idx": 90.26, "Stock Price_Idx": 75.48, "Employee Count_Idx": 98.99, "Rev_Per_Emp_k_Idx": 91.18 },
+      { "Company": "GSK", "Year": 2018, "Annual Revenue": 41140.0, "Cost of Goods Sold": 14316.0, "Employee Count": 95500.0, "Gross Profit": 26824.0, "Net Income": 4836.0, "R&D Expenses": 5190.0, "Stock Price": 38.21, "Rev_B": 41.14, "GP_B": 26.824, "COGS_B": 14.316, "NI_B": 4.836, "RD_B": 5.19, "Gross_Margin": 65.2, "Net_Margin": 11.75, "RD_Intensity": 12.62, "Rev_Per_Emp_k": 430.79, "Annual Revenue_Idx": 95.45, "Stock Price_Idx": 81.32, "Employee Count_Idx": 96.08, "Rev_Per_Emp_k_Idx": 99.35 },
+      { "Company": "GSK", "Year": 2019, "Annual Revenue": 43100.0, "Cost of Goods Sold": 14560.0, "Employee Count": 99400.0, "Gross Profit": 28540.0, "Net Income": 5931.0, "R&D Expenses": 5810.0, "Stock Price": 46.99, "Rev_B": 43.1, "GP_B": 28.54, "COGS_B": 14.56, "NI_B": 5.931, "RD_B": 5.81, "Gross_Margin": 66.22, "Net_Margin": 13.76, "RD_Intensity": 13.48, "Rev_Per_Emp_k": 433.6, "Annual Revenue_Idx": 100.0, "Stock Price_Idx": 100.0, "Employee Count_Idx": 100.0, "Rev_Per_Emp_k_Idx": 100.0 },
+      { "Company": "GSK", "Year": 2020, "Annual Revenue": 43783.0, "Cost of Goods Sold": 16453.0, "Employee Count": 94066.0, "Gross Profit": 27330.0, "Net Income": 7382.0, "R&D Expenses": 6610.0, "Stock Price": 36.8, "Rev_B": 43.783, "GP_B": 27.33, "COGS_B": 16.453, "NI_B": 7.382, "RD_B": 6.61, "Gross_Margin": 62.42, "Net_Margin": 16.86, "RD_Intensity": 15.1, "Rev_Per_Emp_k": 465.45, "Annual Revenue_Idx": 101.58, "Stock Price_Idx": 78.31, "Employee Count_Idx": 94.63, "Rev_Per_Emp_k_Idx": 107.35 },
+      { "Company": "GSK", "Year": 2021, "Annual Revenue": 46910.0, "Cost of Goods Sold": 20500.0, "Employee Count": 90096.0, "Gross Profit": 26410.0, "Net Income": 6030.0, "R&D Expenses": 7305.0, "Stock Price": 44.1, "Rev_B": 46.91, "GP_B": 26.41, "COGS_B": 20.5, "NI_B": 6.03, "RD_B": 7.305, "Gross_Margin": 56.3, "Net_Margin": 12.85, "RD_Intensity": 15.57, "Rev_Per_Emp_k": 520.67, "Annual Revenue_Idx": 108.84, "Stock Price_Idx": 93.85, "Employee Count_Idx": 90.64, "Rev_Per_Emp_k_Idx": 120.08 },
+      { "Company": "GSK", "Year": 2022, "Annual Revenue": 36271.0, "Cost of Goods Sold": 10379.0, "Employee Count": 69400.0, "Gross Profit": 25892.0, "Net Income": 18499.0, "R&D Expenses": 6788.0, "Stock Price": 35.14, "Rev_B": 36.271, "GP_B": 25.892, "COGS_B": 10.379, "NI_B": 18.499, "RD_B": 6.788, "Gross_Margin": 71.38, "Net_Margin": 51.0, "RD_Intensity": 18.71, "Rev_Per_Emp_k": 522.64, "Annual Revenue_Idx": 84.16, "Stock Price_Idx": 74.78, "Employee Count_Idx": 69.82, "Rev_Per_Emp_k_Idx": 120.54 },
+      { "Company": "GSK", "Year": 2023, "Annual Revenue": 37725.0, "Cost of Goods Sold": 10654.0, "Employee Count": 70200.0, "Gross Profit": 27071.0, "Net Income": 6130.0, "R&D Expenses": 7741.0, "Stock Price": 37.06, "Rev_B": 37.725, "GP_B": 27.071, "COGS_B": 10.654, "NI_B": 6.13, "RD_B": 7.741, "Gross_Margin": 71.76, "Net_Margin": 16.25, "RD_Intensity": 20.52, "Rev_Per_Emp_k": 537.39, "Annual Revenue_Idx": 87.53, "Stock Price_Idx": 78.87, "Employee Count_Idx": 70.62, "Rev_Per_Emp_k_Idx": 123.94 },
+      { "Company": "GSK", "Year": 2024, "Annual Revenue": 40095.0, "Cost of Goods Sold": 11562.0, "Employee Count": 68629.0, "Gross Profit": 28533.0, "Net Income": 3291.0, "R&D Expenses": 8180.0, "Stock Price": 33.82, "Rev_B": 40.095, "GP_B": 28.533, "COGS_B": 11.562, "NI_B": 3.291, "RD_B": 8.18, "Gross_Margin": 71.16, "Net_Margin": 8.21, "RD_Intensity": 20.4, "Rev_Per_Emp_k": 584.23, "Annual Revenue_Idx": 93.03, "Stock Price_Idx": 71.97, "Employee Count_Idx": 69.04, "Rev_Per_Emp_k_Idx": 134.74 },
+      { "Company": "GSK", "Year": 2025, "Annual Revenue": 43078.0, "Cost of Goods Sold": 11891.0, "Employee Count": 66841.0, "Gross Profit": 31187.0, "Net Income": 7538.0, "R&D Expenses": 9923.0, "Stock Price": 49.04, "Rev_B": 43.078, "GP_B": 31.187, "COGS_B": 11.891, "NI_B": 7.538, "RD_B": 9.923, "Gross_Margin": 72.4, "Net_Margin": 17.5, "RD_Intensity": 23.03, "Rev_Per_Emp_k": 644.48, "Annual Revenue_Idx": 99.95, "Stock Price_Idx": 104.36, "Employee Count_Idx": 67.24, "Rev_Per_Emp_k_Idx": 148.63 },
+      { "Company": "Merck", "Year": 2015, "Annual Revenue": 39498.0, "Cost of Goods Sold": 14423.0, "Employee Count": 68000.0, "Gross Profit": 25075.0, "Net Income": 4440.0, "R&D Expenses": 6704.0, "Stock Price": 50.4, "Rev_B": 39.498, "GP_B": 25.075, "COGS_B": 14.423, "NI_B": 4.44, "RD_B": 6.704, "Gross_Margin": 63.48, "Net_Margin": 11.24, "RD_Intensity": 16.97, "Rev_Per_Emp_k": 580.85, "Annual Revenue_Idx": 100.96, "Stock Price_Idx": 58.08, "Employee Count_Idx": 95.77, "Rev_Per_Emp_k_Idx": 105.42 },
+      { "Company": "Merck", "Year": 2016, "Annual Revenue": 39807.0, "Cost of Goods Sold": 13357.0, "Employee Count": 68000.0, "Gross Profit": 26450.0, "Net Income": 3920.0, "R&D Expenses": 10124.0, "Stock Price": 56.17, "Rev_B": 39.807, "GP_B": 26.45, "COGS_B": 13.357, "NI_B": 3.92, "RD_B": 10.124, "Gross_Margin": 66.45, "Net_Margin": 9.85, "RD_Intensity": 25.43, "Rev_Per_Emp_k": 585.4, "Annual Revenue_Idx": 101.75, "Stock Price_Idx": 64.73, "Employee Count_Idx": 95.77, "Rev_Per_Emp_k_Idx": 106.24 },
+      { "Company": "Merck", "Year": 2017, "Annual Revenue": 40122.0, "Cost of Goods Sold": 12716.0, "Employee Count": 69000.0, "Gross Profit": 27406.0, "Net Income": 2390.0, "R&D Expenses": 10208.0, "Stock Price": 53.69, "Rev_B": 40.122, "GP_B": 27.406, "COGS_B": 12.716, "NI_B": 2.39, "RD_B": 10.208, "Gross_Margin": 68.31, "Net_Margin": 5.96, "RD_Intensity": 25.44, "Rev_Per_Emp_k": 581.48, "Annual Revenue_Idx": 102.56, "Stock Price_Idx": 61.87, "Employee Count_Idx": 97.18, "Rev_Per_Emp_k_Idx": 105.53 },
+      { "Company": "Merck", "Year": 2018, "Annual Revenue": 42294.0, "Cost of Goods Sold": 14184.0, "Employee Count": 69000.0, "Gross Profit": 28110.0, "Net Income": 6220.0, "R&D Expenses": 9752.0, "Stock Price": 72.91, "Rev_B": 42.294, "GP_B": 28.11, "COGS_B": 14.184, "NI_B": 6.22, "RD_B": 9.752, "Gross_Margin": 66.46, "Net_Margin": 14.71, "RD_Intensity": 23.06, "Rev_Per_Emp_k": 612.96, "Annual Revenue_Idx": 108.11, "Stock Price_Idx": 84.02, "Employee Count_Idx": 97.18, "Rev_Per_Emp_k_Idx": 111.25 },
+      { "Company": "Merck", "Year": 2019, "Annual Revenue": 39121.0, "Cost of Goods Sold": 11060.0, "Employee Count": 71000.0, "Gross Profit": 28061.0, "Net Income": 9840.0, "R&D Expenses": 9872.0, "Stock Price": 86.78, "Rev_B": 39.121, "GP_B": 28.061, "COGS_B": 11.06, "NI_B": 9.84, "RD_B": 9.872, "Gross_Margin": 71.73, "Net_Margin": 25.15, "RD_Intensity": 25.23, "Rev_Per_Emp_k": 551.0, "Annual Revenue_Idx": 100.0, "Stock Price_Idx": 100.0, "Employee Count_Idx": 100.0, "Rev_Per_Emp_k_Idx": 100.0 },
+      { "Company": "Merck", "Year": 2020, "Annual Revenue": 41518.0, "Cost of Goods Sold": 8376.0, "Employee Count": 73500.0, "Gross Profit": 33142.0, "Net Income": 7070.0, "R&D Expenses": 13551.0, "Stock Price": 78.05, "Rev_B": 41.518, "GP_B": 33.142, "COGS_B": 8.376, "NI_B": 7.07, "RD_B": 13.551, "Gross_Margin": 79.83, "Net_Margin": 17.03, "RD_Intensity": 32.64, "Rev_Per_Emp_k": 564.87, "Annual Revenue_Idx": 106.13, "Stock Price_Idx": 89.94, "Employee Count_Idx": 103.52, "Rev_Per_Emp_k_Idx": 102.52 },
+      { "Company": "Merck", "Year": 2021, "Annual Revenue": 48704.0, "Cost of Goods Sold": 13466.0, "Employee Count": 67500.0, "Gross Profit": 35238.0, "Net Income": 13050.0, "R&D Expenses": 12245.0, "Stock Price": 76.64, "Rev_B": 48.704, "GP_B": 35.238, "COGS_B": 13.466, "NI_B": 13.05, "RD_B": 12.245, "Gross_Margin": 72.35, "Net_Margin": 26.79, "RD_Intensity": 25.14, "Rev_Per_Emp_k": 721.54, "Annual Revenue_Idx": 124.5, "Stock Price_Idx": 88.32, "Employee Count_Idx": 95.07, "Rev_Per_Emp_k_Idx": 130.95 },
+      { "Company": "Merck", "Year": 2022, "Annual Revenue": 59283.0, "Cost of Goods Sold": 15441.0, "Employee Count": 69000.0, "Gross Profit": 43842.0, "Net Income": 14520.0, "R&D Expenses": 13548.0, "Stock Price": 110.95, "Rev_B": 59.283, "GP_B": 43.842, "COGS_B": 15.441, "NI_B": 14.52, "RD_B": 13.548, "Gross_Margin": 73.95, "Net_Margin": 24.49, "RD_Intensity": 22.85, "Rev_Per_Emp_k": 859.17, "Annual Revenue_Idx": 151.54, "Stock Price_Idx": 127.85, "Employee Count_Idx": 97.18, "Rev_Per_Emp_k_Idx": 155.93 },
+      { "Company": "Merck", "Year": 2023, "Annual Revenue": 60115.0, "Cost of Goods Sold": 16126.0, "Employee Count": 72000.0, "Gross Profit": 43989.0, "Net Income": 370.0, "R&D Expenses": 30531.0, "Stock Price": 109.02, "Rev_B": 60.115, "GP_B": 43.989, "COGS_B": 16.126, "NI_B": 0.37, "RD_B": 30.531, "Gross_Margin": 73.17, "Net_Margin": 0.62, "RD_Intensity": 50.79, "Rev_Per_Emp_k": 834.93, "Annual Revenue_Idx": 153.66, "Stock Price_Idx": 125.63, "Employee Count_Idx": 101.41, "Rev_Per_Emp_k_Idx": 151.53 },
+      { "Company": "Merck", "Year": 2024, "Annual Revenue": 64168.0, "Cost of Goods Sold": 15193.0, "Employee Count": 75000.0, "Gross Profit": 48975.0, "Net Income": 17120.0, "R&D Expenses": 17938.0, "Stock Price": 99.48, "Rev_B": 64.168, "GP_B": 48.975, "COGS_B": 15.193, "NI_B": 17.12, "RD_B": 17.938, "Gross_Margin": 76.32, "Net_Margin": 26.68, "RD_Intensity": 27.95, "Rev_Per_Emp_k": 855.57, "Annual Revenue_Idx": 164.02, "Stock Price_Idx": 114.63, "Employee Count_Idx": 105.63, "Rev_Per_Emp_k_Idx": 155.28 },
+      { "Company": "Merck", "Year": 2025, "Annual Revenue": 65011.0, "Cost of Goods Sold": 16382.0, "Employee Count": 75000.0, "Gross Profit": 48629.0, "Net Income": 18250.0, "R&D Expenses": 15789.0, "Stock Price": 105.26, "Rev_B": 65.011, "GP_B": 48.629, "COGS_B": 16.382, "NI_B": 18.25, "RD_B": 15.789, "Gross_Margin": 74.8, "Net_Margin": 28.07, "RD_Intensity": 24.29, "Rev_Per_Emp_k": 866.81, "Annual Revenue_Idx": 166.18, "Stock Price_Idx": 121.3, "Employee Count_Idx": 105.63, "Rev_Per_Emp_k_Idx": 157.32 },
+      { "Company": "Moderna", "Year": 2015, "Annual Revenue": 0.0, "Cost of Goods Sold": 0.0, "Employee Count": 360.0, "Gross Profit": 0.0, "Net Income": 0.0, "R&D Expenses": 0.0, "Stock Price": 0.0, "Rev_B": 0.0, "GP_B": 0.0, "COGS_B": 0.0, "NI_B": 0.0, "RD_B": 0.0, "Gross_Margin": null, "Net_Margin": null, "RD_Intensity": null, "Rev_Per_Emp_k": 0.0, "Annual Revenue_Idx": 0.0, "Stock Price_Idx": null, "Employee Count_Idx": 43.37, "Rev_Per_Emp_k_Idx": 0.0 },
+      { "Company": "Moderna", "Year": 2016, "Annual Revenue": 108.0, "Cost of Goods Sold": 0.0, "Employee Count": 480.0, "Gross Profit": 108.0, "Net Income": -230.0, "R&D Expenses": 275.0, "Stock Price": 0.0, "Rev_B": 0.108, "GP_B": 0.108, "COGS_B": 0.0, "NI_B": -0.23, "RD_B": 0.275, "Gross_Margin": 100.0, "Net_Margin": -212.96, "RD_Intensity": 254.63, "Rev_Per_Emp_k": 225.0, "Annual Revenue_Idx": 180.0, "Stock Price_Idx": null, "Employee Count_Idx": 57.83, "Rev_Per_Emp_k_Idx": 311.25 },
+      { "Company": "Moderna", "Year": 2017, "Annual Revenue": 206.0, "Cost of Goods Sold": 0.0, "Employee Count": 640.0, "Gross Profit": 206.0, "Net Income": -270.0, "R&D Expenses": 411.0, "Stock Price": 0.0, "Rev_B": 0.206, "GP_B": 0.206, "COGS_B": 0.0, "NI_B": -0.27, "RD_B": 0.411, "Gross_Margin": 100.0, "Net_Margin": -131.07, "RD_Intensity": 199.51, "Rev_Per_Emp_k": 321.88, "Annual Revenue_Idx": 343.33, "Stock Price_Idx": null, "Employee Count_Idx": 77.11, "Rev_Per_Emp_k_Idx": 445.26 },
+      { "Company": "Moderna", "Year": 2018, "Annual Revenue": 135.0, "Cost of Goods Sold": 0.0, "Employee Count": 760.0, "Gross Profit": 135.0, "Net Income": -402.0, "R&D Expenses": 421.0, "Stock Price": 0.0, "Rev_B": 0.135, "GP_B": 0.135, "COGS_B": 0.0, "NI_B": -0.402, "RD_B": 0.421, "Gross_Margin": 100.0, "Net_Margin": -297.78, "RD_Intensity": 311.85, "Rev_Per_Emp_k": 177.63, "Annual Revenue_Idx": 225.0, "Stock Price_Idx": null, "Employee Count_Idx": 91.57, "Rev_Per_Emp_k_Idx": 245.72 },
+      { "Company": "Moderna", "Year": 2019, "Annual Revenue": 60.0, "Cost of Goods Sold": 0.0, "Employee Count": 830.0, "Gross Profit": 60.0, "Net Income": -514.0, "R&D Expenses": 496.0, "Stock Price": 19.56, "Rev_B": 0.06, "GP_B": 0.06, "COGS_B": 0.0, "NI_B": -0.514, "RD_B": 0.496, "Gross_Margin": 100.0, "Net_Margin": -856.67, "RD_Intensity": 826.67, "Rev_Per_Emp_k": 72.29, "Annual Revenue_Idx": 100.0, "Stock Price_Idx": 100.0, "Employee Count_Idx": 100.0, "Rev_Per_Emp_k_Idx": 100.0 },
+      { "Company": "Moderna", "Year": 2020, "Annual Revenue": 803.0, "Cost of Goods Sold": 8.0, "Employee Count": 1300.0, "Gross Profit": 795.0, "Net Income": -747.0, "R&D Expenses": 1370.0, "Stock Price": 104.47, "Rev_B": 0.803, "GP_B": 0.795, "COGS_B": 0.008, "NI_B": -0.747, "RD_B": 1.37, "Gross_Margin": 99.0, "Net_Margin": -93.03, "RD_Intensity": 170.61, "Rev_Per_Emp_k": 617.69, "Annual Revenue_Idx": 1338.33, "Stock Price_Idx": 534.1, "Employee Count_Idx": 156.63, "Rev_Per_Emp_k_Idx": 854.46 },
+      { "Company": "Moderna", "Year": 2021, "Annual Revenue": 18471.0, "Cost of Goods Sold": 2617.0, "Employee Count": 2700.0, "Gross Profit": 15854.0, "Net Income": 12202.0, "R&D Expenses": 1991.0, "Stock Price": 253.98, "Rev_B": 18.471, "GP_B": 15.854, "COGS_B": 2.617, "NI_B": 12.202, "RD_B": 1.991, "Gross_Margin": 85.83, "Net_Margin": 66.06, "RD_Intensity": 10.78, "Rev_Per_Emp_k": 6841.11, "Annual Revenue_Idx": 30785.0, "Stock Price_Idx": 1298.47, "Employee Count_Idx": 325.3, "Rev_Per_Emp_k_Idx": 9463.43 },
+      { "Company": "Moderna", "Year": 2022, "Annual Revenue": 19263.0, "Cost of Goods Sold": 5416.0, "Employee Count": 3900.0, "Gross Profit": 13847.0, "Net Income": 8362.0, "R&D Expenses": 3295.0, "Stock Price": 179.62, "Rev_B": 19.263, "GP_B": 13.847, "COGS_B": 5.416, "NI_B": 8.362, "RD_B": 3.295, "Gross_Margin": 71.88, "Net_Margin": 43.41, "RD_Intensity": 17.11, "Rev_Per_Emp_k": 4939.23, "Annual Revenue_Idx": 32105.0, "Stock Price_Idx": 918.3, "Employee Count_Idx": 469.88, "Rev_Per_Emp_k_Idx": 6832.52 },
+      { "Company": "Moderna", "Year": 2023, "Annual Revenue": 6848.0, "Cost of Goods Sold": 4693.0, "Employee Count": 5600.0, "Gross Profit": 2155.0, "Net Income": -4714.0, "R&D Expenses": 4845.0, "Stock Price": 99.45, "Rev_B": 6.848, "GP_B": 2.155, "COGS_B": 4.693, "NI_B": -4.714, "RD_B": 4.845, "Gross_Margin": 31.47, "Net_Margin": -68.84, "RD_Intensity": 70.75, "Rev_Per_Emp_k": 1222.86, "Annual Revenue_Idx": 11413.33, "Stock Price_Idx": 508.44, "Employee Count_Idx": 674.7, "Rev_Per_Emp_k_Idx": 1691.6 },
+      { "Company": "Moderna", "Year": 2024, "Annual Revenue": 3236.0, "Cost of Goods Sold": 1464.0, "Employee Count": 5800.0, "Gross Profit": 1772.0, "Net Income": -3561.0, "R&D Expenses": 4543.0, "Stock Price": 41.58, "Rev_B": 3.236, "GP_B": 1.772, "COGS_B": 1.464, "NI_B": -3.561, "RD_B": 4.543, "Gross_Margin": 54.76, "Net_Margin": -110.04, "RD_Intensity": 140.39, "Rev_Per_Emp_k": 557.93, "Annual Revenue_Idx": 5393.33, "Stock Price_Idx": 212.58, "Employee Count_Idx": 698.8, "Rev_Per_Emp_k_Idx": 771.79 },
+      { "Company": "Moderna", "Year": 2025, "Annual Revenue": 1944.0, "Cost of Goods Sold": 868.0, "Employee Count": 4700.0, "Gross Profit": 1076.0, "Net Income": -2822.0, "R&D Expenses": 3132.0, "Stock Price": 29.49, "Rev_B": 1.944, "GP_B": 1.076, "COGS_B": 0.868, "NI_B": -2.822, "RD_B": 3.132, "Gross_Margin": 55.35, "Net_Margin": -145.16, "RD_Intensity": 161.11, "Rev_Per_Emp_k": 413.62, "Annual Revenue_Idx": 3240.0, "Stock Price_Idx": 150.77, "Employee Count_Idx": 566.27, "Rev_Per_Emp_k_Idx": 572.17 },
+      { "Company": "Pfizer", "Year": 2015, "Annual Revenue": 48851.0, "Cost of Goods Sold": 17749.0, "Employee Count": 97900.0, "Gross Profit": 31102.0, "Net Income": 6960.0, "R&D Expenses": 7653.0, "Stock Price": 30.63, "Rev_B": 48.851, "GP_B": 31.102, "COGS_B": 17.749, "NI_B": 6.96, "RD_B": 7.653, "Gross_Margin": 63.67, "Net_Margin": 14.25, "RD_Intensity": 15.67, "Rev_Per_Emp_k": 498.99, "Annual Revenue_Idx": 119.43, "Stock Price_Idx": 82.41, "Employee Count_Idx": 110.87, "Rev_Per_Emp_k_Idx": 107.72 },
+      { "Company": "Pfizer", "Year": 2016, "Annual Revenue": 52824.0, "Cost of Goods Sold": 19339.0, "Employee Count": 96500.0, "Gross Profit": 33485.0, "Net Income": 7220.0, "R&D Expenses": 7872.0, "Stock Price": 30.82, "Rev_B": 52.824, "GP_B": 33.485, "COGS_B": 19.339, "NI_B": 7.22, "RD_B": 7.872, "Gross_Margin": 63.39, "Net_Margin": 13.67, "RD_Intensity": 14.9, "Rev_Per_Emp_k": 547.4, "Annual Revenue_Idx": 129.14, "Stock Price_Idx": 82.92, "Employee Count_Idx": 109.29, "Rev_Per_Emp_k_Idx": 118.17 },
+      { "Company": "Pfizer", "Year": 2017, "Annual Revenue": 52546.0, "Cost of Goods Sold": 18434.0, "Employee Count": 90200.0, "Gross Profit": 34112.0, "Net Income": 21310.0, "R&D Expenses": 7657.0, "Stock Price": 34.36, "Rev_B": 52.546, "GP_B": 34.112, "COGS_B": 18.434, "NI_B": 21.31, "RD_B": 7.657, "Gross_Margin": 64.92, "Net_Margin": 40.55, "RD_Intensity": 14.57, "Rev_Per_Emp_k": 582.55, "Annual Revenue_Idx": 128.46, "Stock Price_Idx": 92.44, "Employee Count_Idx": 102.15, "Rev_Per_Emp_k_Idx": 125.75 },
+      { "Company": "Pfizer", "Year": 2018, "Annual Revenue": 40825.0, "Cost of Goods Sold": 8872.0, "Employee Count": 92400.0, "Gross Profit": 31953.0, "Net Income": 11150.0, "R&D Expenses": 8006.0, "Stock Price": 41.41, "Rev_B": 40.825, "GP_B": 31.953, "COGS_B": 8.872, "NI_B": 11.15, "RD_B": 8.006, "Gross_Margin": 78.27, "Net_Margin": 27.31, "RD_Intensity": 19.61, "Rev_Per_Emp_k": 441.83, "Annual Revenue_Idx": 99.8, "Stock Price_Idx": 111.41, "Employee Count_Idx": 104.64, "Rev_Per_Emp_k_Idx": 95.38 },
+      { "Company": "Pfizer", "Year": 2019, "Annual Revenue": 40905.0, "Cost of Goods Sold": 8065.0, "Employee Count": 88300.0, "Gross Profit": 32840.0, "Net Income": 16030.0, "R&D Expenses": 8650.0, "Stock Price": 37.17, "Rev_B": 40.905, "GP_B": 32.84, "COGS_B": 8.065, "NI_B": 16.03, "RD_B": 8.65, "Gross_Margin": 80.28, "Net_Margin": 39.19, "RD_Intensity": 21.15, "Rev_Per_Emp_k": 463.25, "Annual Revenue_Idx": 100.0, "Stock Price_Idx": 100.0, "Employee Count_Idx": 100.0, "Rev_Per_Emp_k_Idx": 100.0 },
+      { "Company": "Pfizer", "Year": 2020, "Annual Revenue": 41651.0, "Cost of Goods Sold": 8385.0, "Employee Count": 78500.0, "Gross Profit": 33266.0, "Net Income": 9160.0, "R&D Expenses": 9405.0, "Stock Price": 36.81, "Rev_B": 41.651, "GP_B": 33.266, "COGS_B": 8.385, "NI_B": 9.16, "RD_B": 9.405, "Gross_Margin": 79.87, "Net_Margin": 21.99, "RD_Intensity": 22.58, "Rev_Per_Emp_k": 530.59, "Annual Revenue_Idx": 101.82, "Stock Price_Idx": 99.03, "Employee Count_Idx": 88.9, "Rev_Per_Emp_k_Idx": 114.54 },
+      { "Company": "Pfizer", "Year": 2021, "Annual Revenue": 81288.0, "Cost of Goods Sold": 29147.0, "Employee Count": 79000.0, "Gross Profit": 52141.0, "Net Income": 21980.0, "R&D Expenses": 13829.0, "Stock Price": 59.05, "Rev_B": 81.288, "GP_B": 52.141, "COGS_B": 29.147, "NI_B": 21.98, "RD_B": 13.829, "Gross_Margin": 64.14, "Net_Margin": 27.04, "RD_Intensity": 17.01, "Rev_Per_Emp_k": 1028.96, "Annual Revenue_Idx": 198.72, "Stock Price_Idx": 158.86, "Employee Count_Idx": 89.47, "Rev_Per_Emp_k_Idx": 222.12 },
+      { "Company": "Pfizer", "Year": 2022, "Annual Revenue": 101175.0, "Cost of Goods Sold": 34097.0, "Employee Count": 83000.0, "Gross Profit": 67078.0, "Net Income": 31370.0, "R&D Expenses": 11428.0, "Stock Price": 51.24, "Rev_B": 101.175, "GP_B": 67.078, "COGS_B": 34.097, "NI_B": 31.37, "RD_B": 11.428, "Gross_Margin": 66.3, "Net_Margin": 31.01, "RD_Intensity": 11.3, "Rev_Per_Emp_k": 1218.98, "Annual Revenue_Idx": 247.34, "Stock Price_Idx": 137.85, "Employee Count_Idx": 94.0, "Rev_Per_Emp_k_Idx": 263.14 },
+      { "Company": "Pfizer", "Year": 2023, "Annual Revenue": 59553.0, "Cost of Goods Sold": 24954.0, "Employee Count": 88000.0, "Gross Profit": 34599.0, "Net Income": 2120.0, "R&D Expenses": 10679.0, "Stock Price": 28.79, "Rev_B": 59.553, "GP_B": 34.599, "COGS_B": 24.954, "NI_B": 2.12, "RD_B": 10.679, "Gross_Margin": 58.1, "Net_Margin": 3.56, "RD_Intensity": 17.93, "Rev_Per_Emp_k": 676.74, "Annual Revenue_Idx": 145.59, "Stock Price_Idx": 77.45, "Employee Count_Idx": 99.66, "Rev_Per_Emp_k_Idx": 146.09 },
+      { "Company": "Pfizer", "Year": 2024, "Annual Revenue": 63627.0, "Cost of Goods Sold": 17851.0, "Employee Count": 81000.0, "Gross Profit": 45776.0, "Net Income": 8030.0, "R&D Expenses": 10822.0, "Stock Price": 26.53, "Rev_B": 63.627, "GP_B": 45.776, "COGS_B": 17.851, "NI_B": 8.03, "RD_B": 10.822, "Gross_Margin": 71.94, "Net_Margin": 12.62, "RD_Intensity": 17.01, "Rev_Per_Emp_k": 785.52, "Annual Revenue_Idx": 155.55, "Stock Price_Idx": 71.37, "Employee Count_Idx": 91.73, "Rev_Per_Emp_k_Idx": 169.57 },
+      { "Company": "Pfizer", "Year": 2025, "Annual Revenue": 62579.0, "Cost of Goods Sold": 16067.0, "Employee Count": 75000.0, "Gross Profit": 46512.0, "Net Income": 7770.0, "R&D Expenses": 10437.0, "Stock Price": 24.9, "Rev_B": 62.579, "GP_B": 46.512, "COGS_B": 16.067, "NI_B": 7.77, "RD_B": 10.437, "Gross_Margin": 74.33, "Net_Margin": 12.42, "RD_Intensity": 16.68, "Rev_Per_Emp_k": 834.39, "Annual Revenue_Idx": 152.99, "Stock Price_Idx": 66.99, "Employee Count_Idx": 84.94, "Rev_Per_Emp_k_Idx": 180.12 },
+      { "Company": "Sanofi", "Year": 2015, "Annual Revenue": 38710.0, "Cost of Goods Sold": 11300.0, "Employee Count": 115631.0, "Gross Profit": 27410.0, "Net Income": 4290.0, "R&D Expenses": 5845.0, "Stock Price": 42.65, "Rev_B": 38.71, "GP_B": 27.41, "COGS_B": 11.3, "NI_B": 4.29, "RD_B": 5.845, "Gross_Margin": 70.81, "Net_Margin": 11.08, "RD_Intensity": 15.1, "Rev_Per_Emp_k": 334.77, "Annual Revenue_Idx": 91.85, "Stock Price_Idx": 84.96, "Employee Count_Idx": 115.16, "Rev_Per_Emp_k_Idx": 79.75 },
+      { "Company": "Sanofi", "Year": 2016, "Annual Revenue": 38408.0, "Cost of Goods Sold": 11420.0, "Employee Count": 106859.0, "Gross Profit": 26988.0, "Net Income": 4710.0, "R&D Expenses": 5739.0, "Stock Price": 40.44, "Rev_B": 38.408, "GP_B": 26.988, "COGS_B": 11.42, "NI_B": 4.71, "RD_B": 5.739, "Gross_Margin": 70.27, "Net_Margin": 12.26, "RD_Intensity": 14.94, "Rev_Per_Emp_k": 359.43, "Annual Revenue_Idx": 91.13, "Stock Price_Idx": 80.56, "Employee Count_Idx": 106.42, "Rev_Per_Emp_k_Idx": 85.63 },
+      { "Company": "Sanofi", "Year": 2017, "Annual Revenue": 40921.0, "Cost of Goods Sold": 12111.0, "Employee Count": 106566.0, "Gross Profit": 28810.0, "Net Income": 8420.0, "R&D Expenses": 6145.0, "Stock Price": 43.0, "Rev_B": 40.921, "GP_B": 28.81, "COGS_B": 12.111, "NI_B": 8.42, "RD_B": 6.145, "Gross_Margin": 70.4, "Net_Margin": 20.58, "RD_Intensity": 15.02, "Rev_Per_Emp_k": 384.0, "Annual Revenue_Idx": 97.09, "Stock Price_Idx": 85.66, "Employee Count_Idx": 106.13, "Rev_Per_Emp_k_Idx": 91.48 },
+      { "Company": "Sanofi", "Year": 2018, "Annual Revenue": 42135.0, "Cost of Goods Sold": 12991.0, "Employee Count": 104226.0, "Gross Profit": 29144.0, "Net Income": 4310.0, "R&D Expenses": 6959.0, "Stock Price": 43.41, "Rev_B": 42.135, "GP_B": 29.144, "COGS_B": 12.991, "NI_B": 4.31, "RD_B": 6.959, "Gross_Margin": 69.17, "Net_Margin": 10.23, "RD_Intensity": 16.52, "Rev_Per_Emp_k": 404.27, "Annual Revenue_Idx": 99.97, "Stock Price_Idx": 86.47, "Employee Count_Idx": 103.8, "Rev_Per_Emp_k_Idx": 96.31 },
+      { "Company": "Sanofi", "Year": 2019, "Annual Revenue": 42147.0, "Cost of Goods Sold": 12235.0, "Employee Count": 100409.0, "Gross Profit": 29912.0, "Net Income": 2750.0, "R&D Expenses": 6742.0, "Stock Price": 50.2, "Rev_B": 42.147, "GP_B": 29.912, "COGS_B": 12.235, "NI_B": 2.75, "RD_B": 6.742, "Gross_Margin": 70.97, "Net_Margin": 6.52, "RD_Intensity": 16.0, "Rev_Per_Emp_k": 419.75, "Annual Revenue_Idx": 100.0, "Stock Price_Idx": 100.0, "Employee Count_Idx": 100.0, "Rev_Per_Emp_k_Idx": 100.0 },
+      { "Company": "Sanofi", "Year": 2020, "Annual Revenue": 42687.0, "Cost of Goods Sold": 12272.0, "Employee Count": 99412.0, "Gross Profit": 30415.0, "Net Income": 12290.0, "R&D Expenses": 6303.0, "Stock Price": 48.59, "Rev_B": 42.687, "GP_B": 30.415, "COGS_B": 12.272, "NI_B": 12.29, "RD_B": 6.303, "Gross_Margin": 71.25, "Net_Margin": 28.79, "RD_Intensity": 14.77, "Rev_Per_Emp_k": 429.39, "Annual Revenue_Idx": 101.28, "Stock Price_Idx": 96.79, "Employee Count_Idx": 99.01, "Rev_Per_Emp_k_Idx": 102.3 },
+      { "Company": "Sanofi", "Year": 2021, "Annual Revenue": 46348.0, "Cost of Goods Sold": 14304.0, "Employee Count": 95442.0, "Gross Profit": 32044.0, "Net Income": 6220.0, "R&D Expenses": 6725.0, "Stock Price": 50.1, "Rev_B": 46.348, "GP_B": 32.044, "COGS_B": 14.304, "NI_B": 6.22, "RD_B": 6.725, "Gross_Margin": 69.14, "Net_Margin": 13.42, "RD_Intensity": 14.51, "Rev_Per_Emp_k": 485.61, "Annual Revenue_Idx": 109.97, "Stock Price_Idx": 99.8, "Employee Count_Idx": 95.05, "Rev_Per_Emp_k_Idx": 115.69 },
+      { "Company": "Sanofi", "Year": 2022, "Annual Revenue": 47822.0, "Cost of Goods Sold": 13910.0, "Employee Count": 91573.0, "Gross Profit": 33912.0, "Net Income": 8370.0, "R&D Expenses": 7064.0, "Stock Price": 48.43, "Rev_B": 47.822, "GP_B": 33.912, "COGS_B": 13.91, "NI_B": 8.37, "RD_B": 7.064, "Gross_Margin": 70.91, "Net_Margin": 17.5, "RD_Intensity": 14.77, "Rev_Per_Emp_k": 522.23, "Annual Revenue_Idx": 113.46, "Stock Price_Idx": 96.47, "Employee Count_Idx": 91.2, "Rev_Per_Emp_k_Idx": 124.41 },
+      { "Company": "Sanofi", "Year": 2023, "Annual Revenue": 50266.0, "Cost of Goods Sold": 15407.0, "Employee Count": 86088.0, "Gross Profit": 34859.0, "Net Income": 5400.0, "R&D Expenses": 7282.0, "Stock Price": 49.73, "Rev_B": 50.266, "GP_B": 34.859, "COGS_B": 15.407, "NI_B": 5.4, "RD_B": 7.282, "Gross_Margin": 69.35, "Net_Margin": 10.74, "RD_Intensity": 14.49, "Rev_Per_Emp_k": 583.89, "Annual Revenue_Idx": 119.26, "Stock Price_Idx": 99.06, "Employee Count_Idx": 85.74, "Rev_Per_Emp_k_Idx": 139.1 },
+      { "Company": "Sanofi", "Year": 2024, "Annual Revenue": 47922.0, "Cost of Goods Sold": 14289.0, "Employee Count": 82878.0, "Gross Profit": 33633.0, "Net Income": 5560.0, "R&D Expenses": 8001.0, "Stock Price": 48.23, "Rev_B": 47.922, "GP_B": 33.633, "COGS_B": 14.289, "NI_B": 5.56, "RD_B": 8.001, "Gross_Margin": 70.18, "Net_Margin": 11.6, "RD_Intensity": 16.7, "Rev_Per_Emp_k": 578.22, "Annual Revenue_Idx": 113.7, "Stock Price_Idx": 96.08, "Employee Count_Idx": 82.54, "Rev_Per_Emp_k_Idx": 137.75 },
+      { "Company": "Sanofi", "Year": 2025, "Annual Revenue": 52854.0, "Cost of Goods Sold": 14763.0, "Employee Count": 74846.0, "Gross Profit": 38091.0, "Net Income": 7810.0, "R&D Expenses": 8872.0, "Stock Price": 48.46, "Rev_B": 52.854, "GP_B": 38.091, "COGS_B": 14.763, "NI_B": 7.81, "RD_B": 8.872, "Gross_Margin": 72.07, "Net_Margin": 14.78, "RD_Intensity": 16.79, "Rev_Per_Emp_k": 706.17, "Annual Revenue_Idx": 125.4, "Stock Price_Idx": 96.53, "Employee Count_Idx": 74.54, "Rev_Per_Emp_k_Idx": 168.24 }
+    ];
+
+    const COMPANIES = ['Pfizer', 'Moderna', 'Merck', 'Sanofi', 'GSK'];
+    const YEARS = [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];
+
+    const META = {
+      Pfizer: { color: '#CF222E', dash: 'none', shape: 'circle', label: 'Pfizer' },
+      Moderna: { color: '#9A6700', dash: '5,2.5', shape: 'square', label: 'Moderna' },
+      Merck: { color: '#0969DA', dash: 'none', shape: 'diamond', label: 'Merck' },
+      Sanofi: { color: '#1A7F37', dash: '6,3,2,3', shape: 'triangle', label: 'Sanofi' },
+      GSK: { color: '#57606A', dash: '2.5,2.5', shape: 'InvertedTriangle', label: 'GSK' }
+    };
+
+    // Compute 2019 Baseline Map
+    const BASE_2019 = {};
+    RAW_DATA.filter(d => d.Year === 2019).forEach(d => {
+      BASE_2019[d.Company] = d;
+    });
+
+    // Enrich Dataset with Reproducible Derived Metrics & Honest Missing-Value Handling
+    // Moderna's 2018 Form 10-K reports Consolidated Statements of Operations for 2016, 2017, and 2018;
+    // 2015 income-statement lines (entered as 0 in the workbook) are unreported/unavailable (null),
+    // whereas 2015 Employee Count (360) is observed, and 2016-2019 COGS ($0) is a true observed zero on grant revenue.
+    const DATA = RAW_DATA.map(d => {
+      const b19 = BASE_2019[d.Company];
+      const rev = d['Annual Revenue'];
+      const gp = d['Gross Profit'];
+      const cogs = d['Cost of Goods Sold'];
+      const ni = d['Net Income'];
+      const rd = d['R&D Expenses'];
+      const emp = d['Employee Count'];
+      const sp = d['Stock Price'];
+
+      const isUnreported10K = (d.Company === 'Moderna' && d.Year === 2015);
+      const isPreIPOStock = (d.Company === 'Moderna' && d.Year <= 2018);
+
+      return {
+        ...d,
+        isUnreported10K,
+        isPreIPOStock,
+        Rev_B: isUnreported10K ? null : rev / 1000.0,
+        GP_B: isUnreported10K ? null : gp / 1000.0,
+        COGS_B: isUnreported10K ? null : cogs / 1000.0,
+        NI_B: isUnreported10K ? null : ni / 1000.0,
+        RD_B: isUnreported10K ? null : rd / 1000.0,
+        Gross_Margin: (!isUnreported10K && rev > 0) ? (gp / rev) * 100.0 : null,
+        RD_Intensity: (!isUnreported10K && rev > 0) ? (rd / rev) * 100.0 : null,
+        Stock_Idx_2019: (!isPreIPOStock && sp > 0 && b19['Stock Price'] > 0) ? (sp / b19['Stock Price']) * 100.0 : null,
+        Emp_Idx_2019: (emp > 0 && b19['Employee Count'] > 0) ? (emp / b19['Employee Count']) * 100.0 : null,
+        Rev_Per_Emp_k: (!isUnreported10K && emp > 0) ? (rev * 1000.0) / emp : null
+      };
+    });
+
+    function runAutomatedAssertions() {
+      console.assert(DATA.length === 55, 'Expected 55 records');
+      DATA.forEach(d => {
+        const diff = Math.abs(d['Annual Revenue'] - (d['Gross Profit'] + d['Cost of Goods Sold']));
+        console.assert(diff < 1e-6, `Accounting identity mismatch for ${d.Company} ${d.Year}`);
+      });
+      const m15 = DATA.find(d => d.Company === 'Moderna' && d.Year === 2015);
+      console.assert(m15.Rev_B === null && m15.Emp_Idx_2019 > 43, 'Moderna 2015 missing-value separation verified');
+    }
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    function createSvgEl(tag, attrs = {}, text = null) {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v !== null && v !== undefined) el.setAttribute(k, String(v));
+      }
+      if (text !== null) el.textContent = text;
+      return el;
+    }
+
+    function drawMarker(parent, shape, cx, cy, r, fill, stroke = '#FFFFFF', strokeWidth = 1.2) {
+      if (shape === 'circle') {
+        parent.appendChild(createSvgEl('circle', { cx, cy, r, fill, stroke, 'stroke-width': strokeWidth }));
+      } else if (shape === 'square') {
+        const s = r * 1.65;
+        parent.appendChild(createSvgEl('rect', { x: cx - s / 2, y: cy - s / 2, width: s, height: s, fill, stroke, 'stroke-width': strokeWidth }));
+      } else if (shape === 'diamond') {
+        const d = r * 1.45;
+        const pts = `${cx},${cy - d} ${cx + d},${cy} ${cx},${cy + d} ${cx - d},${cy}`;
+        parent.appendChild(createSvgEl('polygon', { points: pts, fill, stroke, 'stroke-width': strokeWidth }));
+      } else if (shape === 'triangle') {
+        const d = r * 1.45;
+        const pts = `${cx},${cy - d} ${cx + d},${cy + d * 0.85} ${cx - d},${cy + d * 0.85}`;
+        parent.appendChild(createSvgEl('polygon', { points: pts, fill, stroke, 'stroke-width': strokeWidth }));
+      } else {
+        const d = r * 1.45;
+        const pts = `${cx - d},${cy - d * 0.85} ${cx + d},${cy - d * 0.85} ${cx},${cy + d}`;
+        parent.appendChild(createSvgEl('polygon', { points: pts, fill, stroke, 'stroke-width': strokeWidth }));
+      }
+    }
+
+    // Tooltip Handlers
+    const tooltipEl = document.getElementById('chart-tooltip');
+    function showTooltip(evt, d) {
+      const gmStr = d.Gross_Margin !== null ? `${d.Gross_Margin.toFixed(1)}%` : 'N/A (Unreported)';
+      const rdStr = d.RD_Intensity !== null ? `${d.RD_Intensity.toFixed(1)}%` : 'N/A (Unreported)';
+      const spStr = (!d.isPreIPOStock && d['Stock Price'] > 0) ? `$${d['Stock Price'].toFixed(2)} (${d.Stock_Idx_2019.toFixed(1)} Idx)` : 'Pre-IPO (Dec 2018 IPO)';
+      const revStr = d.Rev_B !== null ? `$${d.Rev_B.toFixed(2)}B ($${d['Annual Revenue'].toLocaleString()}M)` : 'Unreported in 2018 10-K';
+      const niStr = d.NI_B !== null ? `$${d.NI_B.toFixed(2)}B` : 'Unreported in 2018 10-K';
+      const gpStr = d.GP_B !== null ? `$${d.GP_B.toFixed(2)}B` : 'Unreported';
+      const rdValStr = d.RD_B !== null ? `$${d.RD_B.toFixed(2)}B` : 'Unreported';
+      const rpeStr = d.Rev_Per_Emp_k !== null ? `$${d.Rev_Per_Emp_k.toFixed(0)}k/emp` : 'N/A';
+
+      tooltipEl.innerHTML = `
+        <div style="font-weight:800;font-size:0.80rem;border-bottom:1px solid #475569;padding-bottom:3px;margin-bottom:4px;">
+          ${d.Company} — FY ${d.Year}
+        </div>
+        <div><strong>Revenue:</strong> ${revStr}</div>
+        <div><strong>Gross Profit / Margin:</strong> ${gpStr} (${gmStr})</div>
+        <div><strong>R&amp;D Expense / Share:</strong> ${rdValStr} (${rdStr})</div>
+        <div><strong>GAAP/IFRS Net Income:</strong> ${niStr}</div>
+        <div><strong>Employees:</strong> ${d['Employee Count'].toLocaleString()} (${rpeStr})</div>
+        <div><strong>Year-End Stock:</strong> ${spStr}</div>
+      `;
+      tooltipEl.style.display = 'block';
+      moveTooltip(evt);
+    }
+
+    function moveTooltip(evt) {
+      const pad = 14;
+      let left = evt.clientX + pad;
+      let top = evt.clientY + pad;
+      if (left + 290 > window.innerWidth) left = evt.clientX - 300;
+      if (top + 170 > window.innerHeight) top = evt.clientY - 175;
+      tooltipEl.style.left = `${left}px`;
+      tooltipEl.style.top = `${top}px`;
+    }
+
+    function hideTooltip() {
+      tooltipEl.style.display = 'none';
+    }
+
+    // Generic Temporal Line Panel Renderer — Tall 540x358 SVG Canvas for Full A3 Page Utilization
+    function renderTemporalPanel(containerId, cfg) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+
+      const W = 540;
+      const H = 358;
+      const mLeft = cfg.leftMargin || 46;
+      const mRight = cfg.rightMargin || 156;
+      const mTop = cfg.topMargin || 24;
+      const mBottom = cfg.bottomMargin || 26;
+      const pW = W - mLeft - mRight;
+      const pH = H - mTop - mBottom;
+
+      const svg = createSvgEl('svg', {
+        viewBox: `0 0 ${W} ${H}`,
+        class: 'chart-svg',
+        'aria-label': cfg.ariaLabel
+      });
+
+      const xScale = (yr) => mLeft + ((yr - 2015) / (2025 - 2015)) * pW;
+      const yScale = (val) => mTop + pH - ((val - cfg.yMin) / (cfg.yMax - cfg.yMin)) * pH;
+
+      // Historical Regime Shading Bands (Centered on 2019 and 2022)
+      const x2015 = xScale(2015);
+      const x2019_5 = xScale(2019);
+      const x2022_5 = xScale(2022);
+      const x2025 = xScale(2025);
+
+      svg.appendChild(createSvgEl('rect', { x: x2015, y: mTop, width: x2019_5 - x2015, height: pH, fill: 'rgba(226, 232, 240, 0.35)' }));
+      svg.appendChild(createSvgEl('rect', { x: x2019_5, y: mTop, width: x2022_5 - x2019_5, height: pH, fill: 'rgba(254, 243, 199, 0.38)' }));
+      svg.appendChild(createSvgEl('rect', { x: x2022_5, y: mTop, width: x2025 - x2022_5, height: pH, fill: 'rgba(254, 226, 226, 0.28)' }));
+
+      // Regime Vertical Dividers
+      [x2019_5, x2022_5].forEach(xd => {
+        svg.appendChild(createSvgEl('line', {
+          x1: xd, y1: mTop, x2: xd, y2: mTop + pH,
+          stroke: '#94A3B8', 'stroke-width': 1, 'stroke-dasharray': '3,3'
+        }));
+      });
+
+      if (cfg.showRegimeHeaders) {
+        const rLabels = [
+          { x: (x2015 + x2019_5) / 2, text: 'I: Pre-Pandemic' },
+          { x: (x2019_5 + x2022_5) / 2, text: 'II: Pandemic Era' },
+          { x: (x2022_5 + x2025) / 2, text: 'III: Commercial' }
+        ];
+        rLabels.forEach(rl => {
+          svg.appendChild(createSvgEl('text', {
+            x: rl.x, y: mTop - 7,
+            'text-anchor': 'middle',
+            'font-size': '9.4',
+            'font-weight': '700',
+            fill: '#475569'
+          }, rl.text));
+        });
+      }
+
+      // Horizontal Gridlines & Y-Axis Ticks
+      cfg.yTicks.forEach(tv => {
+        const y = yScale(tv);
+        const isZero = Math.abs(tv) < 1e-6;
+        svg.appendChild(createSvgEl('line', {
+          x1: mLeft, y1: y, x2: mLeft + pW, y2: y,
+          stroke: isZero ? '#475569' : '#CBD5E1',
+          'stroke-width': isZero ? 1.3 : 0.8,
+          'stroke-dasharray': isZero ? 'none' : '2,2'
+        }));
+        svg.appendChild(createSvgEl('text', {
+          x: mLeft - 6, y: y + 3.5,
+          'text-anchor': 'end',
+          'font-family': 'var(--font-mono)',
+          'font-size': '9.6',
+          'font-weight': isZero ? '700' : '600',
+          fill: '#334155'
+        }, cfg.yFormat(tv)));
+      });
+
+      // Reference Line (e.g. 100 Index Baseline)
+      if (cfg.refLine !== undefined) {
+        const yRef = yScale(cfg.refLine);
+        svg.appendChild(createSvgEl('line', {
+          x1: mLeft, y1: yRef, x2: mLeft + pW, y2: yRef,
+          stroke: '#334155', 'stroke-width': 1.1, 'stroke-dasharray': '4,3'
+        }));
+      }
+
+      // X-Axis Year Ticks
+      YEARS.forEach(yr => {
+        const x = xScale(yr);
+        const lbl = (yr === 2015 || yr === 2019 || yr === 2022 || yr === 2025) ? String(yr) : `'${String(yr).slice(2)}`;
+        const isKey = (yr === 2019 || yr === 2022 || yr === 2025);
+        svg.appendChild(createSvgEl('text', {
+          x, y: mTop + pH + 16,
+          'text-anchor': 'middle',
+          'font-family': 'var(--font-mono)',
+          'font-size': '9.4',
+          'font-weight': isKey ? '800' : '600',
+          fill: isKey ? '#0F172A' : '#475569'
+        }, lbl));
+      });
+
+      // Plot Series & Collect Endpoints for Collision-Free Direct Right Labeling
+      const endpoints = [];
+
+      COMPANIES.forEach(comp => {
+        const meta = META[comp];
+        const gSeries = createSvgEl('g', {
+          class: 'company-series',
+          'data-company': comp
+        });
+
+        let pts = DATA.filter(d => d.Company === comp && d[cfg.metric] !== null && d[cfg.metric] !== undefined);
+        if (cfg.filterFn) pts = pts.filter(cfg.filterFn);
+
+        if (cfg.splitModernaPreComm && comp === 'Moderna') {
+          const prePts = pts.filter(d => d.Year <= 2019);
+          const commPts = pts.filter(d => d.Year >= 2020);
+
+          if (prePts.length > 1) {
+            const dPathPre = prePts.map((d, i) => `${i === 0 ? 'M' : 'L'} ${xScale(d.Year).toFixed(1)} ${yScale(d[cfg.metric]).toFixed(1)}`).join(' ');
+            gSeries.appendChild(createSvgEl('path', {
+              d: dPathPre, fill: 'none', stroke: meta.color, 'stroke-width': 1.8, 'stroke-dasharray': '2,3'
+            }));
+          }
+          // Connector from 2019 to 2020
+          if (prePts.length && commPts.length) {
+            const p19 = prePts[prePts.length - 1];
+            const p20 = commPts[0];
+            gSeries.appendChild(createSvgEl('line', {
+              x1: xScale(p19.Year), y1: yScale(p19[cfg.metric]),
+              x2: xScale(p20.Year), y2: yScale(p20[cfg.metric]),
+              stroke: meta.color, 'stroke-width': 1.4, 'stroke-dasharray': '2,3', opacity: 0.75
+            }));
+          }
+          if (commPts.length > 1) {
+            const dPathComm = commPts.map((d, i) => `${i === 0 ? 'M' : 'L'} ${xScale(d.Year).toFixed(1)} ${yScale(d[cfg.metric]).toFixed(1)}`).join(' ');
+            gSeries.appendChild(createSvgEl('path', {
+              d: dPathComm, fill: 'none', stroke: meta.color, 'stroke-width': 2.5, 'stroke-dasharray': meta.dash
+            }));
+          }
+          prePts.forEach(d => {
+            const cx = xScale(d.Year);
+            const cy = yScale(d[cfg.metric]);
+            drawMarker(gSeries, meta.shape, cx, cy, 3.0, '#FFFFFF', meta.color, 1.6);
+            const hit = createSvgEl('circle', { cx, cy, r: 7, fill: 'transparent', style: 'cursor:pointer' });
+            hit.addEventListener('mouseenter', (e) => showTooltip(e, d));
+            hit.addEventListener('mousemove', moveTooltip);
+            hit.addEventListener('mouseleave', hideTooltip);
+            gSeries.appendChild(hit);
+          });
+          commPts.forEach(d => {
+            const cx = xScale(d.Year);
+            const cy = yScale(d[cfg.metric]);
+            drawMarker(gSeries, meta.shape, cx, cy, 3.3, meta.color);
+            const hit = createSvgEl('circle', { cx, cy, r: 7, fill: 'transparent', style: 'cursor:pointer' });
+            hit.addEventListener('mouseenter', (e) => showTooltip(e, d));
+            hit.addEventListener('mousemove', moveTooltip);
+            hit.addEventListener('mouseleave', hideTooltip);
+            gSeries.appendChild(hit);
+          });
+
+          // Direct note on Moderna 2016–2019 pre-commercial 100% grant line
+          const y100 = yScale(100);
+          gSeries.appendChild(createSvgEl('text', {
+            x: xScale(2017.5), y: y100 - 8,
+            'text-anchor': 'middle',
+            'font-size': '9.4',
+            'font-weight': '700',
+            fill: meta.color
+          }, "Moderna '16–'19: 100% (grant rev, $0 COGS)"));
+        } else {
+          if (pts.length > 1) {
+            const dPath = pts.map((d, i) => `${i === 0 ? 'M' : 'L'} ${xScale(d.Year).toFixed(1)} ${yScale(d[cfg.metric]).toFixed(1)}`).join(' ');
+            gSeries.appendChild(createSvgEl('path', {
+              d: dPath,
+              fill: 'none',
+              stroke: meta.color,
+              'stroke-width': (comp === 'Pfizer' || comp === 'Moderna') ? 2.5 : 2.1,
+              'stroke-dasharray': meta.dash
+            }));
+          }
+          pts.forEach(d => {
+            const cx = xScale(d.Year);
+            const cy = yScale(d[cfg.metric]);
+            drawMarker(gSeries, meta.shape, cx, cy, 3.2, meta.color);
+            const hit = createSvgEl('circle', { cx, cy, r: 7, fill: 'transparent', style: 'cursor:pointer' });
+            hit.addEventListener('mouseenter', (e) => showTooltip(e, d));
+            hit.addEventListener('mousemove', moveTooltip);
+            hit.addEventListener('mouseleave', hideTooltip);
+            gSeries.appendChild(hit);
+          });
+        }
+
+        const lastPt = pts[pts.length - 1];
+        if (lastPt) {
+          endpoints.push({
+            company: comp,
+            color: meta.color,
+            rawY: yScale(lastPt[cfg.metric]),
+            y: yScale(lastPt[cfg.metric]),
+            xEnd: xScale(lastPt.Year),
+            label: cfg.endLabels[comp]
+          });
+        }
+
+        svg.appendChild(gSeries);
+      });
+
+      // Vertical De-Confliction Solver for Right-Hand Terminal Labels
+      endpoints.sort((a, b) => a.y - b.y);
+      const minGap = 15.5;
+      for (let iter = 0; iter < 12; iter++) {
+        for (let i = 1; i < endpoints.length; i++) {
+          const overlap = (endpoints[i - 1].y + minGap) - endpoints[i].y;
+          if (overlap > 0) {
+            endpoints[i - 1].y -= overlap * 0.5;
+            endpoints[i].y += overlap * 0.5;
+          }
+        }
+        if (endpoints.length > 0) {
+          if (endpoints[0].y < mTop + 6) endpoints[0].y = mTop + 6;
+          const last = endpoints.length - 1;
+          if (endpoints[last].y > mTop + pH - 2) endpoints[last].y = mTop + pH - 2;
+        }
+      }
+
+      endpoints.forEach(ep => {
+        const gLbl = createSvgEl('g', { class: 'company-series', 'data-company': ep.company });
+        gLbl.appendChild(createSvgEl('polyline', {
+          points: `${ep.xEnd + 3},${ep.rawY.toFixed(1)} ${ep.xEnd + 9},${ep.y.toFixed(1)} ${ep.xEnd + 14},${ep.y.toFixed(1)}`,
+          fill: 'none', stroke: ep.color, 'stroke-width': 1.1
+        }));
+        gLbl.appendChild(createSvgEl('text', {
+          x: ep.xEnd + 17, y: ep.y + 3.4,
+          'font-size': '9.6',
+          'font-weight': '700',
+          fill: ep.color
+        }, `${ep.company}: ${ep.label}`));
+        svg.appendChild(gLbl);
+      });
+
+      // Render Structured Callout Annotations
+      if (cfg.annotations) {
+        cfg.annotations.forEach(ann => {
+          const gAnn = createSvgEl('g', {
+            class: ann.company ? 'company-series' : '',
+            'data-company': ann.company || ''
+          });
+          if (ann.targetYear !== undefined && ann.targetVal !== undefined) {
+            const tx = xScale(ann.targetYear);
+            const ty = yScale(ann.targetVal);
+            const ax = ann.anchorSide === 'right' ? ann.x + ann.w : (ann.anchorSide === 'bottom' ? ann.x + ann.w / 2 : ann.x);
+            const ay = ann.anchorY !== undefined ? ann.anchorY : (ann.anchorSide === 'bottom' ? ann.y + ann.h : ann.y + ann.h / 2);
+            gAnn.appendChild(createSvgEl('line', {
+              x1: ax, y1: ay, x2: tx, y2: ty,
+              stroke: ann.borderColor, 'stroke-width': 1.2, 'stroke-dasharray': '2.5,2'
+            }));
+            gAnn.appendChild(createSvgEl('circle', {
+              cx: tx, cy: ty, r: 4.5, fill: 'none', stroke: ann.borderColor, 'stroke-width': 1.5
+            }));
+          }
+          gAnn.appendChild(createSvgEl('rect', {
+            x: ann.x, y: ann.y, width: ann.w, height: ann.h,
+            rx: 3.5, fill: ann.bgColor || '#FFFFFF', stroke: ann.borderColor, 'stroke-width': 1.1
+          }));
+          const fSize = ann.fontSize || 9.4;
+          const lineStep = fSize + 2.6;
+          ann.lines.forEach((ln, idx) => {
+            gAnn.appendChild(createSvgEl('text', {
+              x: ann.x + 5.5, y: ann.y + 12.0 + idx * lineStep,
+              'font-size': String(fSize),
+              'font-weight': idx === 0 ? '800' : '600',
+              fill: idx === 0 ? ann.textColor : '#1E293B'
+            }, ln));
+          });
+          svg.appendChild(gAnn);
+        });
+      }
+
+      container.appendChild(svg);
+    }
+
+    // PANEL 2: Dedicated Two-Tier Unclipped Share Price Renderer (540x358)
+    function renderTwoTierStockPanel(containerId) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+
+      const W = 540;
+      const H = 358;
+      const mLeft = 46;
+      const mRight = 156;
+      const pW = W - mLeft - mRight;
+
+      // Tier A (Moderna 0-1,550 Idx): y = 24..116 (height 92)
+      const tATop = 24, tAH = 92;
+      // Tier B (Diversified Peers 0-175 Idx): y = 144..332 (height 188)
+      const tBTop = 144, tBH = 188;
+
+      const svg = createSvgEl('svg', {
+        viewBox: `0 0 ${W} ${H}`,
+        class: 'chart-svg',
+        'aria-label': 'Panel 2: Two-Tier Share Price Index (2019 = 100)'
+      });
+
+      const xScale = (yr) => mLeft + ((yr - 2015) / (2025 - 2015)) * pW;
+      const yScaleA = (val) => tATop + tAH - ((val - 0) / (1550 - 0)) * tAH;
+      const yScaleB = (val) => tBTop + tBH - ((val - 0) / (175 - 0)) * tBH;
+
+      const x2015 = xScale(2015), x2019_5 = xScale(2019), x2022_5 = xScale(2022), x2025 = xScale(2025);
+
+      // Regime Shading for Both Tiers
+      [[tATop, tAH], [tBTop, tBH]].forEach(([topY, hY]) => {
+        svg.appendChild(createSvgEl('rect', { x: x2015, y: topY, width: x2019_5 - x2015, height: hY, fill: 'rgba(226, 232, 240, 0.35)' }));
+        svg.appendChild(createSvgEl('rect', { x: x2019_5, y: topY, width: x2022_5 - x2019_5, height: hY, fill: 'rgba(254, 243, 199, 0.38)' }));
+        svg.appendChild(createSvgEl('rect', { x: x2022_5, y: topY, width: x2025 - x2022_5, height: hY, fill: 'rgba(254, 226, 226, 0.28)' }));
+        [x2019_5, x2022_5].forEach(xd => {
+          svg.appendChild(createSvgEl('line', { x1: xd, y1: topY, x2: xd, y2: topY + hY, stroke: '#94A3B8', 'stroke-width': 1, 'stroke-dasharray': '3,3' }));
+        });
+      });
+
+      // Regime Headers Above Tier A
+      [
+        { x: (x2015 + x2019_5) / 2, text: 'I: Pre-Pandemic' },
+        { x: (x2019_5 + x2022_5) / 2, text: 'II: Pandemic Era' },
+        { x: (x2022_5 + x2025) / 2, text: 'III: Commercial' }
+      ].forEach(rl => {
+        svg.appendChild(createSvgEl('text', { x: rl.x, y: tATop - 7, 'text-anchor': 'middle', 'font-size': '9.4', 'font-weight': '700', fill: '#475569' }, rl.text));
+      });
+
+      // Tier A Gridlines & Ticks (Including 0 Baseline Tick)
+      [0, 500, 1000, 1500].forEach(tv => {
+        const y = yScaleA(tv);
+        const isZero = tv === 0;
+        svg.appendChild(createSvgEl('line', {
+          x1: mLeft, y1: y, x2: mLeft + pW, y2: y,
+          stroke: isZero ? '#475569' : '#CBD5E1', 'stroke-width': isZero ? 1.2 : 0.8, 'stroke-dasharray': isZero ? 'none' : '2,2'
+        }));
+        svg.appendChild(createSvgEl('text', {
+          x: mLeft - 6, y: y + 3.5, 'text-anchor': 'end', 'font-family': 'var(--font-mono)', 'font-size': '9.4', 'font-weight': isZero ? '700' : '600', fill: '#334155'
+        }, String(tv)));
+      });
+
+      // Tier A Header Label (Left Side with >60px Clearance from 2021 Peak)
+      svg.appendChild(createSvgEl('text', {
+        x: mLeft + 5, y: tATop + 12,
+        'font-size': '9.4', 'font-weight': '800', fill: '#9A6700'
+      }, 'TIER A: Moderna (0–1,550 Idx)'));
+
+      // Plot Moderna in Tier A (2019-2025 Only; Pre-IPO 2015-2018 Unplotted)
+      const gMod = createSvgEl('g', { class: 'company-series', 'data-company': 'Moderna' });
+      const modPts = DATA.filter(d => d.Company === 'Moderna' && d.Stock_Idx_2019 !== null);
+      const dMod = modPts.map((d, i) => `${i === 0 ? 'M' : 'L'} ${xScale(d.Year).toFixed(1)} ${yScaleA(d.Stock_Idx_2019).toFixed(1)}`).join(' ');
+      gMod.appendChild(createSvgEl('path', { d: dMod, fill: 'none', stroke: META.Moderna.color, 'stroke-width': 2.5, 'stroke-dasharray': META.Moderna.dash }));
+      modPts.forEach(d => {
+        const cx = xScale(d.Year), cy = yScaleA(d.Stock_Idx_2019);
+        drawMarker(gMod, META.Moderna.shape, cx, cy, 3.3, META.Moderna.color);
+        const hit = createSvgEl('circle', { cx, cy, r: 7, fill: 'transparent', style: 'cursor:pointer' });
+        hit.addEventListener('mouseenter', (e) => showTooltip(e, d));
+        hit.addEventListener('mousemove', moveTooltip);
+        hit.addEventListener('mouseleave', hideTooltip);
+        gMod.appendChild(hit);
+      });
+
+      // Moderna Endpoint Label
+      const modLast = modPts[modPts.length - 1];
+      const yModEnd = yScaleA(modLast.Stock_Idx_2019);
+      gMod.appendChild(createSvgEl('line', { x1: xScale(2025) + 3, y1: yModEnd, x2: xScale(2025) + 14, y2: yModEnd, stroke: META.Moderna.color, 'stroke-width': 1.1 }));
+      gMod.appendChild(createSvgEl('text', { x: xScale(2025) + 17, y: yModEnd + 3.4, 'font-size': '9.6', 'font-weight': '700', fill: META.Moderna.color }, "Moderna: 150.8 (-88% vs '21)"));
+
+      // Moderna 2021 Peak Callout Box (Placed Cleanly in 2015-2018 Pre-IPO Whitespace)
+      const xPeak21 = xScale(2021), yPeak21 = yScaleA(1298.47);
+      gMod.appendChild(createSvgEl('line', { x1: mLeft + 150, y1: tATop + 32, x2: xPeak21, y2: yPeak21, stroke: '#9A6700', 'stroke-width': 1.2, 'stroke-dasharray': '2.5,2' }));
+      gMod.appendChild(createSvgEl('circle', { cx: xPeak21, cy: yPeak21, r: 4.5, fill: 'none', stroke: '#9A6700', 'stroke-width': 1.5 }));
+      gMod.appendChild(createSvgEl('rect', { x: mLeft + 4, y: tATop + 17, width: 152, height: 39, rx: 3.5, fill: '#FFFFFF', stroke: '#9A6700', 'stroke-width': 1.1 }));
+      gMod.appendChild(createSvgEl('text', { x: mLeft + 9, y: tATop + 29, 'font-size': '9.1', 'font-weight': '800', fill: '#7D4E00' }, "2021 Year-End High: 1,298.5"));
+      gMod.appendChild(createSvgEl('text', { x: mLeft + 9, y: tATop + 40.5, 'font-size': '9.0', 'font-weight': '600', fill: '#1E293B' }, "$253.98 (13x '19; Dec '18 IPO)"));
+      gMod.appendChild(createSvgEl('text', { x: mLeft + 9, y: tATop + 51.5, 'font-size': '9.0', 'font-weight': '600', fill: '#1E293B' }, "Fell -88.4% to $29.49 in '25"));
+      svg.appendChild(gMod);
+
+      // Tier B Header & Gridlines
+      svg.appendChild(createSvgEl('text', {
+        x: mLeft + 5, y: tBTop - 6,
+        'font-size': '9.4', 'font-weight': '800', fill: '#0F172A'
+      }, 'TIER B: Diversified Peers (0–175 Idx; 2019 = 100)'));
+
+      [0, 50, 100, 150].forEach(tv => {
+        const y = yScaleB(tv);
+        const isBase = (tv === 100 || tv === 0);
+        svg.appendChild(createSvgEl('line', {
+          x1: mLeft, y1: y, x2: mLeft + pW, y2: y,
+          stroke: tv === 0 ? '#475569' : (tv === 100 ? '#334155' : '#CBD5E1'),
+          'stroke-width': isBase ? 1.2 : 0.8,
+          'stroke-dasharray': tv === 0 ? 'none' : (tv === 100 ? '4,3' : '2,2')
+        }));
+        svg.appendChild(createSvgEl('text', {
+          x: mLeft - 6, y: y + 3.5, 'text-anchor': 'end', 'font-family': 'var(--font-mono)', 'font-size': '9.4', 'font-weight': isBase ? '700' : '600', fill: '#334155'
+        }, String(tv)));
+      });
+
+      const peerLabels = {
+        Merck: "121.3 (+21% vs '19)",
+        GSK: "104.4 (+4% vs '19)",
+        Sanofi: "96.5 (-3.5% vs '19)",
+        Pfizer: "67.0 (-33% vs '19)"
+      };
+      const endpointsB = [];
+
+      ['Pfizer', 'Merck', 'Sanofi', 'GSK'].forEach(comp => {
+        const meta = META[comp];
+        const gPeer = createSvgEl('g', { class: 'company-series', 'data-company': comp });
+        const pts = DATA.filter(d => d.Company === comp && d.Stock_Idx_2019 !== null);
+        const dPath = pts.map((d, i) => `${i === 0 ? 'M' : 'L'} ${xScale(d.Year).toFixed(1)} ${yScaleB(d.Stock_Idx_2019).toFixed(1)}`).join(' ');
+        gPeer.appendChild(createSvgEl('path', { d: dPath, fill: 'none', stroke: meta.color, 'stroke-width': comp === 'Pfizer' ? 2.5 : 2.1, 'stroke-dasharray': meta.dash }));
+        pts.forEach(d => {
+          const cx = xScale(d.Year), cy = yScaleB(d.Stock_Idx_2019);
+          drawMarker(gPeer, meta.shape, cx, cy, 3.2, meta.color);
+          const hit = createSvgEl('circle', { cx, cy, r: 7, fill: 'transparent', style: 'cursor:pointer' });
+          hit.addEventListener('mouseenter', (e) => showTooltip(e, d));
+          hit.addEventListener('mousemove', moveTooltip);
+          hit.addEventListener('mouseleave', hideTooltip);
+          gPeer.appendChild(hit);
+        });
+        const last = pts[pts.length - 1];
+        endpointsB.push({
+          company: comp, color: meta.color,
+          rawY: yScaleB(last.Stock_Idx_2019), y: yScaleB(last.Stock_Idx_2019),
+          xEnd: xScale(2025), label: peerLabels[comp]
+        });
+        svg.appendChild(gPeer);
+      });
+
+      endpointsB.sort((a, b) => a.y - b.y);
+      for (let iter = 0; iter < 10; iter++) {
+        for (let i = 1; i < endpointsB.length; i++) {
+          const overlap = (endpointsB[i - 1].y + 16.0) - endpointsB[i].y;
+          if (overlap > 0) {
+            endpointsB[i - 1].y -= overlap * 0.5;
+            endpointsB[i].y += overlap * 0.5;
+          }
+        }
+      }
+      endpointsB.forEach(ep => {
+        const gLbl = createSvgEl('g', { class: 'company-series', 'data-company': ep.company });
+        gLbl.appendChild(createSvgEl('polyline', {
+          points: `${ep.xEnd + 3},${ep.rawY.toFixed(1)} ${ep.xEnd + 9},${ep.y.toFixed(1)} ${ep.xEnd + 14},${ep.y.toFixed(1)}`,
+          fill: 'none', stroke: ep.color, 'stroke-width': 1.1
+        }));
+        gLbl.appendChild(createSvgEl('text', { x: ep.xEnd + 17, y: ep.y + 3.4, 'font-size': '9.6', 'font-weight': '700', fill: ep.color }, `${ep.company}: ${ep.label}`));
+        svg.appendChild(gLbl);
+      });
+
+      // Pfizer 2021 Year-End High Callout in Tier B Upper-Left Open Space (Zero Line Crossings)
+      const gPfeAnn = createSvgEl('g', { class: 'company-series', 'data-company': 'Pfizer' });
+      const xPfe21 = xScale(2021), yPfe21 = yScaleB(158.86);
+      gPfeAnn.appendChild(createSvgEl('line', { x1: mLeft + 166, y1: tBTop + 19, x2: xPfe21, y2: yPfe21, stroke: '#CF222E', 'stroke-width': 1.2, 'stroke-dasharray': '2.5,2' }));
+      gPfeAnn.appendChild(createSvgEl('circle', { cx: xPfe21, cy: yPfe21, r: 4.5, fill: 'none', stroke: '#CF222E', 'stroke-width': 1.5 }));
+      gPfeAnn.appendChild(createSvgEl('rect', { x: mLeft + 4, y: tBTop + 5, width: 162, height: 39, rx: 3.5, fill: '#FFFFFF', stroke: '#CF222E', 'stroke-width': 1.1 }));
+      gPfeAnn.appendChild(createSvgEl('text', { x: mLeft + 9, y: tBTop + 17, 'font-size': '9.1', 'font-weight': '800', fill: '#CF222E' }, "Pfizer '21 YE High: 158.9 ($59.05)"));
+      gPfeAnn.appendChild(createSvgEl('text', { x: mLeft + 9, y: tBTop + 28.5, 'font-size': '9.0', 'font-weight': '600', fill: '#1E293B' }, "Fell -57.8% to $24.90 by 2025"));
+      gPfeAnn.appendChild(createSvgEl('text', { x: mLeft + 9, y: tBTop + 39.5, 'font-size': '9.0', 'font-weight': '600', fill: '#1E293B' }, "(-33.0% below 2019 baseline)"));
+      svg.appendChild(gPfeAnn);
+
+      // X-Axis Year Ticks
+      YEARS.forEach(yr => {
+        const x = xScale(yr);
+        const lbl = (yr === 2015 || yr === 2019 || yr === 2022 || yr === 2025) ? String(yr) : `'${String(yr).slice(2)}`;
+        const isKey = (yr === 2019 || yr === 2022 || yr === 2025);
+        svg.appendChild(createSvgEl('text', {
+          x, y: tBTop + tBH + 16,
+          'text-anchor': 'middle', 'font-family': 'var(--font-mono)', 'font-size': '9.4', 'font-weight': isKey ? '800' : '600', fill: isKey ? '#0F172A' : '#475569'
+        }, lbl));
+      });
+
+      container.appendChild(svg);
+    }
+
+    // PANEL 5: Cumulative 3-Year Reported Net Income ($B USD) — Collision-Free 3-Bar Grouped Design (540x358)
+    function renderCumulativeNetIncomePanel(containerId) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+
+      const W = 540;
+      const H = 358;
+      const mLeft = 58;
+      const mRight = 18;
+      const mTop = 28;
+      const mBottom = 26;
+      const pW = W - mLeft - mRight;
+      const pH = H - mTop - mBottom;
+
+      const svg = createSvgEl('svg', {
+        viewBox: `0 0 ${W} ${H}`,
+        class: 'chart-svg',
+        'aria-label': 'Panel 5: Cumulative 3-Year GAAP/IFRS Net Income in Billions USD'
+      });
+
+      const xMin = -22, xMax = 88;
+      const xScale = (val) => mLeft + ((val - xMin) / (xMax - xMin)) * pW;
+      const xZero = xScale(0);
+
+      // Legend at Top of Panel 5 (Neutral swatches so firm hues are not confused with Merck)
+      const legY = 14;
+      svg.appendChild(createSvgEl('rect', { x: mLeft, y: legY - 7, width: 10, height: 7, fill: '#CBD5E1', stroke: '#475569', 'stroke-width': 1.0 }));
+      svg.appendChild(createSvgEl('text', { x: mLeft + 14, y: legY, 'font-size': '9.2', 'font-weight': '700', fill: '#334155' }, '2017–19 Pre-Pandemic'));
+
+      svg.appendChild(createSvgEl('rect', { x: mLeft + 138, y: legY - 7, width: 10, height: 7, fill: 'rgba(71, 85, 105, 0.28)', stroke: '#334155', 'stroke-width': 1.2 }));
+      svg.appendChild(createSvgEl('text', { x: mLeft + 152, y: legY, 'font-size': '9.2', 'font-weight': '700', fill: '#334155' }, '2020–22 Pandemic Era (Tinted)'));
+
+      svg.appendChild(createSvgEl('rect', { x: mLeft + 312, y: legY - 7, width: 10, height: 7, fill: '#1E293B' }));
+      svg.appendChild(createSvgEl('text', { x: mLeft + 326, y: legY, 'font-size': '9.2', 'font-weight': '700', fill: '#334155' }, '2023–25 Commercial Era (Solid)'));
+
+      // Vertical Gridlines
+      [-20, 0, 20, 40, 60, 80].forEach(tv => {
+        const x = xScale(tv);
+        const isZero = tv === 0;
+        svg.appendChild(createSvgEl('line', {
+          x1: x, y1: mTop, x2: x, y2: mTop + pH,
+          stroke: isZero ? '#334155' : '#CBD5E1',
+          'stroke-width': isZero ? 1.5 : 0.8,
+          'stroke-dasharray': isZero ? 'none' : '2,2'
+        }));
+        svg.appendChild(createSvgEl('text', {
+          x, y: mTop + pH + 16,
+          'text-anchor': 'middle', 'font-family': 'var(--font-mono)', 'font-size': '9.4', 'font-weight': isZero ? '800' : '600', fill: '#334155'
+        }, tv === 0 ? '$0B' : (tv > 0 ? `+$${tv}B` : `-$${Math.abs(tv)}B`)));
+      });
+
+      const sumRange = (comp, y1, y2) => DATA
+        .filter(d => d.Company === comp && d.Year >= y1 && d.Year <= y2 && d.NI_B !== null)
+        .reduce((acc, d) => acc + d.NI_B, 0);
+
+      const order = ['Pfizer', 'Merck', 'Moderna', 'Sanofi', 'GSK'];
+      const rowStep = pH / order.length;
+
+      const fill20_22 = {
+        Pfizer: 'rgba(207, 34, 46, 0.28)',
+        Merck: 'rgba(9, 105, 218, 0.28)',
+        Moderna: 'rgba(154, 103, 0, 0.28)',
+        Sanofi: 'rgba(26, 127, 55, 0.28)',
+        GSK: 'rgba(87, 96, 106, 0.28)'
+      };
+
+      order.forEach((comp, idx) => {
+        const meta = META[comp];
+        const gRow = createSvgEl('g', { class: 'company-series', 'data-company': comp });
+        const rowTop = mTop + idx * rowStep;
+
+        if (idx > 0) {
+          svg.appendChild(createSvgEl('line', {
+            x1: mLeft, y1: rowTop, x2: mLeft + pW, y2: rowTop,
+            stroke: '#E2E8F0', 'stroke-width': 0.8
+          }));
+        }
+
+        gRow.appendChild(createSvgEl('text', {
+          x: mLeft - 7, y: rowTop + rowStep / 2 + 3.5,
+          'text-anchor': 'end', 'font-size': '10.0', 'font-weight': '800', fill: meta.color
+        }, comp));
+
+        const v17_19 = sumRange(comp, 2017, 2019);
+        const v20_22 = sumRange(comp, 2020, 2022);
+        const v23_25 = sumRange(comp, 2023, 2025);
+
+        const bH = 12.2;
+        const yBar1 = rowTop + 7.5;
+        const yBar2 = rowTop + 23.0;
+        const yBar3 = rowTop + 38.5;
+
+        // Bar 1: 2017–2019 Pre-Pandemic
+        const x17 = v17_19 >= 0 ? xZero : xScale(v17_19);
+        const w17 = Math.abs(xScale(v17_19) - xZero);
+        gRow.appendChild(createSvgEl('rect', {
+          x: x17, y: yBar1, width: w17, height: bH,
+          fill: '#CBD5E1', stroke: '#475569', 'stroke-width': 1.0, rx: 1.5
+        }));
+        const lbl17 = comp === 'Pfizer' ? `+$${v17_19.toFixed(1)}B†` : (v17_19 >= 0 ? `+$${v17_19.toFixed(1)}B` : `-$${Math.abs(v17_19).toFixed(1)}B`);
+        gRow.appendChild(createSvgEl('text', {
+          x: v17_19 >= 0 ? x17 + w17 + 4.5 : x17 - 4.5,
+          y: yBar1 + 9.6,
+          'text-anchor': v17_19 >= 0 ? 'start' : 'end',
+          'font-family': 'var(--font-mono)', 'font-size': '9.2', 'font-weight': '700', fill: '#334155'
+        }, lbl17));
+
+        // Bar 2: 2020–2022 Pandemic Era
+        const x20 = v20_22 >= 0 ? xZero : xScale(v20_22);
+        const w20 = Math.abs(xScale(v20_22) - xZero);
+        gRow.appendChild(createSvgEl('rect', {
+          x: x20, y: yBar2, width: w20, height: bH,
+          fill: fill20_22[comp], stroke: meta.color, 'stroke-width': 1.1, rx: 1.5
+        }));
+        const lbl20 = comp === 'GSK' ? `+$${v20_22.toFixed(1)}B§` : `+$${v20_22.toFixed(1)}B`;
+        gRow.appendChild(createSvgEl('text', {
+          x: x20 + w20 + 4.5, y: yBar2 + 9.6,
+          'font-family': 'var(--font-mono)', 'font-size': '9.2', 'font-weight': '700', fill: '#1E293B'
+        }, lbl20));
+
+        // Bar 3: 2023–2025 Commercial Era
+        const x23 = v23_25 >= 0 ? xZero : xScale(v23_25);
+        const w23 = Math.abs(xScale(v23_25) - xZero);
+        gRow.appendChild(createSvgEl('rect', {
+          x: x23, y: yBar3, width: w23, height: bH,
+          fill: meta.color, rx: 1.5
+        }));
+
+        let lbl23 = '';
+        if (comp === 'Pfizer') lbl23 = `+$${v23_25.toFixed(1)}B (-71% vs '20–'22 | -63% vs '17–'19†)`;
+        else if (comp === 'Merck') lbl23 = `+$${v23_25.toFixed(1)}B‡ (+3% vs '20–'22 | +94% vs '17–'19)`;
+        else if (comp === 'Moderna') lbl23 = `-$${Math.abs(v23_25).toFixed(1)}B`;
+        else if (comp === 'Sanofi') lbl23 = `+$${v23_25.toFixed(1)}B (-30% vs '20–'22 | +21% vs '17–'19)`;
+        else if (comp === 'GSK') lbl23 = `+$${v23_25.toFixed(1)}B (-47% vs '20–'22§ | +33% vs '17–'19)`;
+
+        gRow.appendChild(createSvgEl('text', {
+          x: v23_25 >= 0 ? x23 + w23 + 4.5 : x23 - 4.5,
+          y: yBar3 + 9.6,
+          'text-anchor': v23_25 >= 0 ? 'start' : 'end',
+          'font-family': 'var(--font-mono)', 'font-size': '9.2', 'font-weight': '800', fill: meta.color
+        }, lbl23));
+
+        svg.appendChild(gRow);
+      });
+
+      // Compact One-Time Accounting Caveat Box (Middle-Right Whitespace)
+      const gNote = createSvgEl('g', { class: 'accounting-note' });
+      const bx = 296, by = 155, bw = 238, bh = 56;
+      gNote.appendChild(createSvgEl('rect', {
+        x: bx, y: by, width: bw, height: bh,
+        rx: 3.5, fill: '#F8FAFC', stroke: '#64748B', 'stroke-width': 1.1
+      }));
+      const noteLines = [
+        "Major Accounting Items (10-K / 20-F):",
+        "†Pfizer '17–'19 ($48.5B NI): $10.7B U.S. tax-cut benefit",
+        "  ('17) & $8.1B pre-tax ($5.4B net) JV gain ('19).",
+        "‡Merck '23 ($0.4B NI): ~$16.9B acquired M&A R&D.",
+        "§GSK '22 ($18.5B NI): £10.1B (~$12.4B) Haleon gain."
+      ];
+      noteLines.forEach((ln, i) => {
+        gNote.appendChild(createSvgEl('text', {
+          x: bx + 6, y: by + 12.0 + i * 10.0,
+          'font-size': '8.9',
+          'font-weight': i === 0 ? '800' : '600',
+          fill: i === 0 ? '#0F172A' : '#334155'
+        }, ln));
+      });
+      svg.appendChild(gNote);
+
+      container.appendChild(svg);
+    }
+
+    function initDashboard() {
+      runAutomatedAssertions();
+
+      // PANEL 1: Consolidated Annual Revenue ($B, True Zero Baseline)
+      renderTemporalPanel('panel-1', {
+        ariaLabel: 'Panel 1: Annual Consolidated Revenue in Billions USD from 2015 to 2025',
+        metric: 'Rev_B',
+        yMin: 0,
+        yMax: 115,
+        rightMargin: 158,
+        yTicks: [0, 20, 40, 60, 80, 100],
+        yFormat: (v) => `$${v}B`,
+        showRegimeHeaders: true,
+        endLabels: {
+          Merck: "$65.0B (+66% vs '19)",
+          Pfizer: "$62.6B (-38% '22 | +53% '19)",
+          Sanofi: "$52.9B (+25% vs '19)",
+          GSK: "$43.1B (-0.1% vs '19)*",
+          Moderna: "$1.9B (-90% vs '22)"
+        },
+        annotations: [
+          {
+            company: 'Pfizer',
+            x: 50, y: 34, w: 146, h: 40,
+            lines: [
+              "Pfizer 2022 Peak: $101.2B",
+              "(+147% vs. 2019; driven by",
+              "Comirnaty & Paxlovid sales)"
+            ],
+            borderColor: '#CF222E', bgColor: '#FFFFFF', textColor: '#CF222E',
+            targetYear: 2022, targetVal: 101.18, anchorSide: 'right', fontSize: 9.1
+          },
+          {
+            company: 'GSK',
+            x: 50, y: 242, w: 144, h: 37,
+            lines: [
+              "*GSK 2022 (-$10.6B rev):",
+              "July 2022 Haleon consumer",
+              "spin-off (SEC Form 20-F)"
+            ],
+            borderColor: '#57606A', bgColor: '#F8FAFC', textColor: '#334155',
+            targetYear: 2022, targetVal: 36.27, anchorSide: 'right', fontSize: 8.9
+          },
+          {
+            company: 'Moderna',
+            x: 50, y: 282, w: 144, h: 37,
+            lines: [
+              "Moderna 2022 Peak: $19.3B",
+              "(Up from $60M in '19; fell",
+              "-89.9% to $1.94B by 2025)"
+            ],
+            borderColor: '#9A6700', bgColor: '#FFFFFF', textColor: '#7D4E00',
+            targetYear: 2022, targetVal: 19.26, anchorSide: 'right', anchorY: 282, fontSize: 8.9
+          }
+        ]
+      });
+
+      // PANEL 2: Two-Tier Unclipped Share Price Index (2019 = 100)
+      renderTwoTierStockPanel('panel-2');
+
+      // PANEL 3: Gross Margin (%) with True Zero Baseline & Pre-Commercial vs. Commercial Separation
+      renderTemporalPanel('panel-3', {
+        ariaLabel: 'Panel 3: Gross Margin Percentage from 2015 to 2025 (True Zero Baseline)',
+        metric: 'Gross_Margin',
+        yMin: 0,
+        yMax: 112,
+        rightMargin: 156,
+        filterFn: (d) => d['Annual Revenue'] > 0,
+        splitModernaPreComm: true,
+        yTicks: [0, 20, 40, 60, 80, 100],
+        yFormat: (v) => `${v}%`,
+        showRegimeHeaders: true,
+        endLabels: {
+          Merck: "74.8% ($48.6B GP)",
+          Pfizer: "74.3% ($46.5B GP)",
+          GSK: "72.4% ($31.2B GP)",
+          Sanofi: "72.1% ($38.1B GP)",
+          Moderna: "55.4% ($1.08B GP)"
+        },
+        annotations: [
+          {
+            company: 'Pfizer',
+            x: 50, y: 196, w: 152, h: 40,
+            lines: [
+              "Pfizer 2023 Dip: 58.1%",
+              "(COVID inventory write-offs;",
+              "rebounded to 74.3% by 2025)"
+            ],
+            borderColor: '#CF222E', bgColor: '#FFFFFF', textColor: '#CF222E',
+            targetYear: 2023, targetVal: 58.10, anchorSide: 'right', fontSize: 9.1
+          },
+          {
+            company: 'Moderna',
+            x: 50, y: 252, w: 186, h: 52,
+            lines: [
+              "Moderna 2023 Margin Cliff: 31.5%",
+              "(-54.4 pts vs. 85.8% commercial peak",
+              "in 2021) on inventory write-downs &",
+              "unabsorbed manufacturing capacity"
+            ],
+            borderColor: '#9A6700', bgColor: '#FFFFFF', textColor: '#7D4E00',
+            targetYear: 2023, targetVal: 31.47, anchorSide: 'right', fontSize: 9.1
+          }
+        ]
+      });
+
+      // PANEL 4: R&D Spending Share (% of Revenue, True Zero Baseline, Unoccluded 2020 Point)
+      renderTemporalPanel('panel-4', {
+        ariaLabel: 'Panel 4: R&D Expense as Percentage of Annual Revenue',
+        metric: 'RD_Intensity',
+        yMin: 0,
+        yMax: 180,
+        rightMargin: 158,
+        filterFn: (d) => d['Annual Revenue'] > 0 && !(d.Company === 'Moderna' && d.Year < 2020),
+        yTicks: [0, 25, 50, 75, 100, 125, 150, 175],
+        yFormat: (v) => `${v}%`,
+        showRegimeHeaders: false,
+        endLabels: {
+          Moderna: "161.1% ($3.1B R&D)",
+          Merck: "24.3% ($15.8B R&D)",
+          GSK: "23.0% ($9.9B R&D)",
+          Sanofi: "16.8% ($8.9B R&D)",
+          Pfizer: "16.7% ($10.4B R&D)"
+        },
+        annotations: [
+          {
+            company: 'Moderna',
+            x: 48, y: 32, w: 156, h: 52,
+            lines: [
+              "Moderna R&D/Sales ('20: 170.6%):",
+              "• '22–'25: Rev -90%; R&D -5%",
+              "• '25 R&D ($3.1B): 161.1% of sales",
+              "• '23–'25 R&D ($12.5B) = 2.5x GP"
+            ],
+            borderColor: '#9A6700', bgColor: '#FFFFFF', textColor: '#7D4E00',
+            targetYear: 2020, targetVal: 170.61, anchorSide: 'right', fontSize: 9.0
+          },
+          {
+            company: 'Merck',
+            x: 48, y: 136, w: 164, h: 52,
+            lines: [
+              "Merck 2023 Spike: 50.8% ($30.5B)",
+              "Reflects ~$16.9B acquired M&A",
+              "R&D (Prometheus & Daiichi),",
+              "not recurring vaccine overhead."
+            ],
+            borderColor: '#0969DA', bgColor: '#FFFFFF', textColor: '#0969DA',
+            targetYear: 2023, targetVal: 50.79, anchorSide: 'right', fontSize: 9.1
+          }
+        ]
+      });
+
+      // PANEL 5: Cumulative 3-Year Net Income ($B USD)
+      renderCumulativeNetIncomePanel('panel-5');
+
+      // PANEL 6: Workforce Scaling (2019 = 100, True Zero Baseline)
+      renderTemporalPanel('panel-6', {
+        ariaLabel: 'Panel 6: Employee Headcount Index (2019 = 100)',
+        metric: 'Emp_Idx_2019',
+        yMin: 0,
+        yMax: 760,
+        rightMargin: 158,
+        refLine: 100,
+        yTicks: [0, 100, 250, 500, 700],
+        yFormat: (v) => String(v),
+        showRegimeHeaders: false,
+        endLabels: {
+          Moderna: "566.3 (4.7k staff)",
+          Merck: "105.6 (75.0k staff)",
+          Pfizer: "84.9 (75.0k staff)",
+          Sanofi: "74.5 (74.8k staff)",
+          GSK: "67.2 (66.8k staff)*"
+        },
+        annotations: [
+          {
+            company: 'Moderna',
+            x: 50, y: 34, w: 206, h: 52,
+            lines: [
+              "Moderna 7x Growth From 2019 Base:",
+              "• Staff: 830 ('19) → 5,800 ('24) → 4,700 ('25)",
+              "• Nearly 7x growth ('19–'24), then -19% in '25",
+              "• Rev/staff: $6,841k ('21) → $414k ('25)"
+            ],
+            borderColor: '#9A6700', bgColor: '#FFFFFF', textColor: '#7D4E00',
+            targetYear: 2024, targetVal: 698.80, anchorSide: 'right', fontSize: 9.1
+          },
+          {
+            company: 'GSK',
+            x: 50, y: 146, w: 156, h: 40,
+            lines: [
+              "*GSK '22 Staff Drop (-20.7k):",
+              "90.1k ('21) → 69.4k ('22, Idx 69.8)",
+              "via July '22 Haleon spin-off."
+            ],
+            borderColor: '#57606A', bgColor: '#F8FAFC', textColor: '#334155',
+            fontSize: 9.1
+          }
+        ]
+      });
+    }
+
+    let activeCompanyFilter = 'ALL';
+    function toggleCompanyFilter(comp) {
+      if (activeCompanyFilter === comp && comp !== 'ALL') {
+        activeCompanyFilter = 'ALL';
+      } else {
+        activeCompanyFilter = comp;
+      }
+      document.querySelectorAll('.btn-chip[data-company]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-company') === activeCompanyFilter);
+      });
+      document.querySelectorAll('.company-series').forEach(el => {
+        const c = el.getAttribute('data-company');
+        if (!c) return;
+        if (activeCompanyFilter === 'ALL' || c === activeCompanyFilter) {
+          el.classList.remove('series-dimmed');
+          el.classList.add('series-highlighted');
+        } else {
+          el.classList.add('series-dimmed');
+          el.classList.remove('series-highlighted');
+        }
+      });
+    }
+
+    function toggleGrayscale() {
+      document.body.classList.toggle('grayscale-mode');
+      document.getElementById('btn-grayscale').classList.toggle('active');
+    }
+
+    window.addEventListener('DOMContentLoaded', initDashboard);
+  </script>
+</body>
+
+</html>
