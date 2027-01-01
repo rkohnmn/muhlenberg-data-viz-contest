@@ -6,3 +6,7 @@ robbie_ai_context_profile.md
 .DS_Store
 Thumbs.db
 *.tmp
+
+# Python test artifacts
+__pycache__/
+*.pyc
