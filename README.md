@@ -1,7 +1,7 @@
 # Muhlenberg College Data Visualization Contest: Vaccine Manufacturer Trajectories & U.S. Policy Context (2015–2025)
 
 [![GitHub Pages](https://img.shields.io/badge/Live_Dashboard-GitHub_Pages-0969DA?style=for-the-badge&logo=github)](https://rkohnmn.github.io/muhlenberg-data-viz-contest/)
-[![Contest](https://img.shields.io/badge/Competition-Muhlenberg_DataLab_2026-1A7F37?style=for-the-badge)](file:///c:/Users/RobTop/Downloads/DataProject/GitHub%20Website/Data%20Visualization%20Contest%20Prompt%20and%20Rules%20Draft.pdf)
+[![Contest](https://img.shields.io/badge/Competition-Muhlenberg_DataLab_2026-1A7F37?style=for-the-badge)](Data%20Visualization%20Contest%20Prompt%20and%20Rules%20Draft.pdf)
 [![Accessibility](https://img.shields.io/badge/Design-Okabe--Ito_Palette_%26_Dual_Encoding-9A6700?style=for-the-badge)](#visual-integrity-accessibility--design-engineering)
 [![Dataset](https://img.shields.io/badge/Data-100%25_Verified_SEC_10--K_%2F_20--F-CF222E?style=for-the-badge)](#data-provenance-validation--accounting-reconciliation)
 
@@ -210,6 +210,7 @@ muhlenberg-data-viz-contest/
 ├── index.html                                                    # GitHub Pages live deployment entry point
 ├── README.md                                                     # Complete project documentation & process narrative
 ├── .gitignore                                                    # Excludes local author profiles and OS artifacts
+├── tests/verify_dashboard.py                                     # Dataset, identity, and render regression checks
 │
 ├── Muhlenberg College Data Visualization Contest Dataset.xlsx    # Official 55-record contest dataset
 └── Data Visualization Contest Prompt and Rules Draft.pdf         # Official contest rules and guidelines
@@ -226,6 +227,10 @@ Because this project uses pure vanilla HTML and SVG without external dependencie
 2. Open `index.html` or `PLEIADES.html` directly in your browser:
    * **Windows:** Double-click `index.html` or run `Start-Process index.html` in PowerShell.
    * **macOS / Linux:** Run `open index.html` or `xdg-open index.html`.
+3. Optional integrity checks (Python 3; Chrome/Chromium enables the render checks):
+   ```bash
+   python3 tests/verify_dashboard.py
+   ```
 
 ---
 

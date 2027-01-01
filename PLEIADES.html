@@ -898,10 +898,10 @@
       const xScale = (yr) => mLeft + ((yr - 2015) / (2025 - 2015)) * pW;
       const yScale = (val) => mTop + pH - ((val - cfg.yMin) / (cfg.yMax - cfg.yMin)) * pH;
 
-      // Historical Regime Shading Bands (Centered on 2019 and 2022)
+      // Historical Regime Shading Bands (dividers between 2019|2020 and 2022|2023)
       const x2015 = xScale(2015);
-      const x2019_5 = xScale(2019);
-      const x2022_5 = xScale(2022);
+      const x2019_5 = xScale(2019.5);
+      const x2022_5 = xScale(2022.5);
       const x2025 = xScale(2025);
 
       svg.appendChild(createSvgEl('rect', { x: x2015, y: mTop, width: x2019_5 - x2015, height: pH, fill: 'rgba(226, 232, 240, 0.35)' }));
@@ -1184,7 +1184,7 @@
       const yScaleA = (val) => tATop + tAH - ((val - 0) / (1550 - 0)) * tAH;
       const yScaleB = (val) => tBTop + tBH - ((val - 0) / (175 - 0)) * tBH;
 
-      const x2015 = xScale(2015), x2019_5 = xScale(2019), x2022_5 = xScale(2022), x2025 = xScale(2025);
+      const x2015 = xScale(2015), x2019_5 = xScale(2019.5), x2022_5 = xScale(2022.5), x2025 = xScale(2025);
 
       // Regime Shading for Both Tiers
       [[tATop, tAH], [tBTop, tBH]].forEach(([topY, hY]) => {
@@ -1533,7 +1533,7 @@
         metric: 'Rev_B',
         yMin: 0,
         yMax: 115,
-        rightMargin: 158,
+        rightMargin: 196,
         yTicks: [0, 20, 40, 60, 80, 100],
         yFormat: (v) => `$${v}B`,
         showRegimeHeaders: true,
